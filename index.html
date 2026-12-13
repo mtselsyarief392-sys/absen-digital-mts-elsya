@@ -382,7 +382,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-          <div class="sm:col-span-5">
+          <div class="sm:col-span-6">
             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Token Ujian <span class="text-red-500">*</span></label>
             <div class="flex gap-1.5">
               <input type="text" id="cbtToken" required maxlength="10" placeholder="TOKEN"
@@ -393,24 +393,61 @@
               </button>
             </div>
           </div>
-          <div class="sm:col-span-4">
+          <div class="sm:col-span-6">
             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Status Ujian</label>
             <select id="cbtStatus" class="w-full px-3 py-2 border rounded-xl text-sm font-semibold bg-white">
               <option value="Aktif">Aktif (Bisa Dikerjakan)</option>
               <option value="Ditutup">Ditutup</option>
             </select>
           </div>
-          <div class="sm:col-span-3">
-            <button type="button" onclick="tambahItemSoalCbt()"
-              class="w-full bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">
-              + Tambah Soal
+        </div>
+
+        <!-- KOMPOSISI SOAL PG & ISIAN + DROPDOWN PERSENTASE -->
+        <div class="bg-emerald-50/70 p-3.5 sm:p-4 rounded-xl border border-emerald-200 space-y-3">
+          <div class="text-xs font-extrabold uppercase text-[#146c38]">Komposisi Soal & Persentase Bobot Nilai</div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Persentase Nilai (PG : Isian)</label>
+              <select id="cbtBobotSelect" onchange="onChangeBobotCbt()" class="w-full px-3 py-2 border border-emerald-300 rounded-xl text-xs sm:text-sm font-bold text-[#146c38] bg-white">
+                <option value="100-0">100% PG — 0% Isian</option>
+                <option value="80-20">80% PG — 20% Isian</option>
+                <option value="75-25">75% PG — 25% Isian</option>
+                <option value="70-30">70% PG — 30% Isian</option>
+                <option value="60-40">60% PG — 40% Isian</option>
+                <option value="50-50">50% PG — 50% Isian</option>
+                <option value="0-100">0% PG — 100% Isian</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jml PG</label>
+              <input type="number" id="cbtInputJmlPg" min="0" max="60" value="1" class="w-full px-2.5 py-2 border rounded-xl text-sm font-bold text-center bg-white">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Jml Isian</label>
+              <input type="number" id="cbtInputJmlIsian" min="0" max="30" value="0" class="w-full px-2.5 py-2 border rounded-xl text-sm font-bold text-center bg-white">
+            </div>
+            <div class="sm:col-span-3">
+              <button type="button" onclick="terapkanJumlahSoalCbt()"
+                class="w-full bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">
+                Terapkan Jumlah
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="tambahItemSoalCbt('PG')"
+              class="bg-white hover:bg-emerald-100 text-[#146c38] border border-emerald-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+              + Tambah 1 Soal PG
+            </button>
+            <button type="button" onclick="tambahItemSoalCbt('ISIAN')"
+              class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
+              + Tambah 1 Soal Isian
             </button>
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase text-slate-600">Daftar Soal Pilihan Ganda (<span id="cbtJumlahSoalLabel">0</span> Soal)</span>
+            <span id="cbtJumlahSoalLabel" class="text-xs font-bold uppercase text-slate-600">Daftar Soal (0 PG • 0 Isian)</span>
           </div>
           <div id="cbtSoalListContainer" class="space-y-3"></div>
         </div>
@@ -425,6 +462,26 @@
     </div>
   </div>
 
+  <!-- MODAL KOREKSI JAWABAN ISIAN SISWA (GURU) -->
+  <div id="modalKoreksiIsianCbt" class="fixed inset-0 bg-slate-900/60 z-40 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-[#146c38] text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Koreksi Jawaban Isian Siswa</h3>
+          <p id="modalKoreksiSub" class="text-xs text-emerald-100">Nama Siswa</p>
+        </div>
+        <button type="button" onclick="closeModal('modalKoreksiIsianCbt')" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
+      </div>
+      <div id="modalKoreksiBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
+      <div class="px-5 py-3.5 border-t border-slate-100 flex justify-end gap-2 bg-slate-50">
+        <button type="button" onclick="closeModal('modalKoreksiIsianCbt')" class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-slate-600 bg-white cursor-pointer">Batal</button>
+        <button type="button" onclick="simpanKoreksiIsianCbt()" class="px-5 py-2 rounded-xl bg-[#146c38] hover:bg-[#0f542b] text-white text-xs sm:text-sm font-bold cursor-pointer">
+          💾 Simpan Koreksi & Hitung Ulang Nilai
+        </button>
+      </div>
+    </div>
+  </div>
+  
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwRCsxeLRpPgh3YWxtHWbAwcUsKDAVk_5jMPdjrTvsyltfP31kvOScJRqDfuCreMl1Q/exec";
 
