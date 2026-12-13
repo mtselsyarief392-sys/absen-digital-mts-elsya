@@ -1,0 +1,2190 @@
+/**
+ * ============================================================================
+ * BACKEND API ABSEN, PENILAIAN & CBT MTs EL-SYARIEF (VERSI GITHUB PAGES / PWA)
+ * File: Code.gs (Lengkap: Operator, Reset Transaksi, Anti-Bentrok, JP Adil, RDM + CBT)
+ * ============================================================================
+ */
+
+function doGet(e) {
+  return ContentService.createTextOutput(
+    JSON.stringify({ status: "ok", message: "API Absen, Penilaian & CBT MTs El-Syarief Aktif!" })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    const raw = e.postData ? e.postData.contents : "{}";
+    const req = JSON.parse(raw);
+    const fn = req.fn;
+    const args = req.args || [];
+    let res;
+
+    switch (fn) {
+      case "loginUser":
+        res = loginUser(args[0], args[1]);
+        break;
+      case "getOperatorDashboard":
+        res = getOperatorDashboard();
+        break;
+      case "updatePengaturan":
+        res = updatePengaturan(args[0], args[1], args[2]);
+        break;
+      case "resetDataTransaksi":
+        res = resetDataTransaksi(args[0]);
+        break;
+      case "getDaftarKelas":
+        res = getDaftarKelas();
+        break;
+      case "tambahKelas":
+        res = tambahKelas(args[0], args[1]);
+        break;
+      case "hapusKelas":
+        res = hapusKelas(args[0]);
+        break;
+      case "getSiswaByKelas":
+        res = getSiswaByKelas(args[0]);
+        break;
+      case "tambahSiswaManual":
+        res = tambahSiswaManual(args[0], args[1], args[2]);
+        break;
+      case "editSiswa":
+        res = editSiswa(args[0], args[1], args[2]);
+        break;
+      case "hapusSiswaBersih":
+        res = hapusSiswaBersih(args[0]);
+        break;
+      case "importSiswaMassal":
+        res = importSiswaMassal(args[0], args[1]);
+        break;
+      case "nonaktifkanSiswa":
+        res = hapusSiswaBersih(args[0]);
+        break;
+      case "getDaftarGuru":
+        res = getDaftarGuru();
+        break;
+      case "simpanGuru":
+        res = simpanGuru(args[0]);
+        break;
+      case "getDaftarMapel":
+        res = getDaftarMapel();
+        break;
+      case "tambahMapel":
+        res = tambahMapel(args[0]);
+        break;
+      case "editMapel":
+        res = editMapel(args[0], args[1]);
+        break;
+      case "hapusMapel":
+        res = hapusMapel(args[0]);
+        break;
+      case "getDataPembagianTugas":
+        res = getDataPembagianTugas();
+        break;
+      case "simpanPembagianTugas":
+        res = simpanPembagianTugas(args[0], args[1], args[2]);
+        break;
+      case "hapusPenugasan":
+        res = hapusPenugasan(args[0]);
+        break;
+      case "getSidebarGuru":
+        res = getSidebarGuru(args[0]);
+        break;
+      case "getFormAbsensi":
+        res = getFormAbsensi(args[0]);
+        break;
+      case "simpanAbsensiPertemuan":
+        res = simpanAbsensiPertemuan(args[0]);
+        break;
+      case "getRekapDanRiwayat":
+        res = getRekapDanRiwayat(args[0], args[1]);
+        break;
+      case "getDetailPertemuan":
+        res = getDetailPertemuan(args[0]);
+        break;
+      // --- ENDPOINT DAFTAR NILAI / ULANGAN ---
+      case "getFormNilai":
+        res = getFormNilai(args[0], args[1]);
+        break;
+      case "simpanNilaiUlangan":
+        res = simpanNilaiUlangan(args[0]);
+        break;
+      case "getRekapDanRiwayatNilai":
+        res = getRekapDanRiwayatNilai(args[0]);
+        break;
+      case "getDetailNilai":
+        res = getDetailNilai(args[0]);
+        break;
+      case "hapusNilaiUlangan":
+        res = hapusNilaiUlangan(args[0]);
+        break;
+      // --- ENDPOINT MODUL CBT ---
+      case "getDaftarUjianCBT":
+        res = getDaftarUjianCBT(args[0]);
+        break;
+      case "simpanUjianCBT":
+        res = simpanUjianCBT(args[0]);
+        break;
+      case "hapusUjianCBT":
+        res = hapusUjianCBT(args[0]);
+        break;
+      case "ubahStatusUjianCBT":
+        res = ubahStatusUjianCBT(args[0], args[1]);
+        break;
+      case "getDetailUjianCBT":
+        res = getDetailUjianCBT(args[0]);
+        break;
+      case "simpanSoalCBT":
+        res = simpanSoalCBT(args[0], args[1]);
+        break;
+      case "getMonitoringCBT":
+        res = getMonitoringCBT(args[0]);
+        break;
+      case "resetSesiSiswaCBT":
+        res = resetSesiSiswaCBT(args[0], args[1]);
+        break;
+      case "simpanKoreksiIsianCBT":
+        res = simpanKoreksiIsianCBT(args[0], args[1], args[2]);
+        break;
+      case "kirimNilaiCBTKeBukuNilai":
+        res = kirimNilaiCBTKeBukuNilai(args[0], args[1]);
+        break;
+      // --- ENDPOINT PORTAL SISWA CBT ---
+      case "getPortalUjianSiswa":
+        res = getPortalUjianSiswa(args[0]);
+        break;
+      case "mulaiUjianSiswaCBT":
+        res = mulaiUjianSiswaCBT(args[0]);
+        break;
+      case "catatPelanggaranCBT":
+        res = catatPelanggaranCBT(args[0], args[1], args[2]);
+        break;
+      case "submitUjianSiswaCBT":
+        res = submitUjianSiswaCBT(args[0]);
+        break;
+      default:
+        res = { success: false, message: "Fungsi tidak dikenali: " + fn };
+    }
+
+    return ContentService.createTextOutput(JSON.stringify(res))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(
+      JSON.stringify({ success: false, message: "Server Error: " + err.message })
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+// ============================================================================
+// HELPER DATABASE & UTILITAS
+// ============================================================================
+
+function getSheet_(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) throw new Error("Sheet '" + name + "' tidak ditemukan di database.");
+  return sheet;
+}
+
+function getOrCreateSheet_(name, headers) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+  }
+  return sheet;
+}
+
+function clearSheetDataRows_(sheetName) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet) return 0;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return 0;
+  const deletedCount = lastRow - 1;
+  sheet.deleteRows(2, deletedCount);
+  return deletedCount;
+}
+
+function ensurePertemuanSemesterColumn_() {
+  const sheet = getSheet_("Pertemuan");
+  const lastCol = sheet.getLastColumn();
+  const headers = sheet.getRange(1, 1, 1, Math.max(lastCol, 6)).getValues()[0].map(h => String(h).trim());
+  if (!headers.includes("Semester_Info")) {
+    sheet.getRange(1, 7).setValue("Semester_Info").setFontWeight("bold");
+  }
+  return sheet;
+}
+
+function getAllRecords_(sheetName) {
+  const sheet = getSheet_(sheetName);
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return [];
+  const headers = data[0];
+  return data.slice(1).map((row, idx) => {
+    let obj = { _rowIndex: idx + 2 };
+    headers.forEach((h, i) => {
+      let val = row[i];
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, Session.getScriptTimeZone(), "yyyy-MM-dd");
+      }
+      obj[String(h).trim()] = val;
+    });
+    return obj;
+  });
+}
+
+function generateId_(prefix, sheetName, idCol) {
+  const rows = getAllRecords_(sheetName);
+  let maxNum = 0;
+  rows.forEach(r => {
+    const val = String(r[idCol] || "");
+    const match = val.match(/\d+$/);
+    if (match) {
+      const num = parseInt(match[0], 10);
+      if (num > maxNum) maxNum = num;
+    }
+  });
+  return prefix + "-" + String(maxNum + 1).padStart(3, '0');
+}
+
+function getPengaturan_() {
+  const rows = getAllRecords_("Pengaturan");
+  const config = {};
+  rows.forEach(r => {
+    config[r.Kunci] = String(r.Nilai);
+  });
+  return config;
+}
+
+function getActiveSemesterTag_(config) {
+  const cfg = config || getPengaturan_();
+  return String(cfg.Semester_Aktif || "Ganjil").trim() + " " + String(cfg.Tahun_Pelajaran || "2026/2027").trim();
+}
+
+function isPertemuanInActiveSemester_(p, activeTag, config) {
+  const tag = String(p.Semester_Info || "").trim();
+  if (tag) {
+    return tag.toLowerCase() === activeTag.toLowerCase();
+  }
+  const parts = String(p.Tanggal || "").split("-");
+  if (parts.length >= 2) {
+    const month = parseInt(parts[1], 10);
+    const isGenap = String(config.Semester_Aktif || "").toLowerCase() === "genap";
+    return isGenap ? (month >= 1 && month <= 6) : (month >= 7 && month <= 12);
+  }
+  return true;
+}
+
+// ============================================================================
+// 1. AUTENTIKASI (LOGIN)
+// ============================================================================
+
+function loginUser(username, password) {
+  try {
+    const u = String(username || "").trim().toLowerCase();
+    const p = String(password || "").trim();
+    if (!u || !p) return { success: false, message: "Username dan password wajib diisi." };
+
+    const users = getAllRecords_("Guru");
+    const found = users.find(x => String(x.Username).trim().toLowerCase() === u && String(x.Password).trim() === p);
+
+    if (!found) {
+      if (u === "12345678" && p === "345678") {
+        const hasOp = users.some(x => String(x.Role).trim() === "OPERATOR");
+        if (!hasOp) {
+          const config = getPengaturan_();
+          return {
+            success: true,
+            user: {
+              id: "OPR-001",
+              nama: "Operator Madrasah",
+              username: "12345678",
+              role: "OPERATOR"
+            },
+            config: config
+          };
+        }
+      }
+      return { success: false, message: "Username atau password salah." };
+    }
+    if (String(found.Status).trim() !== "Aktif") {
+      return { success: false, message: "Akun Anda dinonaktifkan. Hubungi Operator Madrasah." };
+    }
+
+    const config = getPengaturan_();
+    return {
+      success: true,
+      user: {
+        id: found.ID_Guru,
+        nama: found.Nama_Guru,
+        username: found.Username,
+        role: found.Role
+      },
+      config: config
+    };
+  } catch (err) {
+    return { success: false, message: "Error: " + err.message };
+  }
+}
+
+// ============================================================================
+// 2. API OPERATOR (ADMIN)
+// ============================================================================
+
+function getOperatorDashboard() {
+  try {
+    const kelas = getAllRecords_("Kelas").filter(k => k.Status === "Aktif");
+    const siswa = getAllRecords_("Siswa").filter(s => s.Status === "Aktif");
+    const guru = getAllRecords_("Guru").filter(g => g.Role === "GURU" && g.Status === "Aktif");
+    const mapel = getAllRecords_("Mapel");
+    const config = getPengaturan_();
+
+    const totalLaki = siswa.filter(s => String(s.JK).trim().toUpperCase() === "L").length;
+    const totalPerempuan = siswa.filter(s => String(s.JK).trim().toUpperCase() === "P").length;
+
+    return {
+      success: true,
+      stats: {
+        totalKelas: kelas.length,
+        totalSiswa: siswa.length,
+        totalLaki: totalLaki,
+        totalPerempuan: totalPerempuan,
+        totalGuru: guru.length,
+        totalMapel: mapel.length
+      },
+      config: config
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function updatePengaturan(tahunPelajaran, semesterAktif, izinkanEdit) {
+  try {
+    const sheet = getSheet_("Pengaturan");
+    const data = sheet.getDataRange().getValues();
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === "Tahun_Pelajaran") sheet.getRange(i + 1, 2).setValue(tahunPelajaran);
+      if (data[i][0] === "Semester_Aktif") sheet.getRange(i + 1, 2).setValue(semesterAktif);
+      if (data[i][0] === "Izinkan_Guru_Edit_Absen") sheet.getRange(i + 1, 2).setValue(izinkanEdit);
+    }
+    return { success: true, message: "Pengaturan madrasah berhasil diperbarui." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function resetDataTransaksi(sandiKonfirmasi) {
+  try {
+    const sandi = String(sandiKonfirmasi || "").trim().toLowerCase();
+    if (sandi !== "reset") {
+      return { success: false, message: "Kata sandi konfirmasi salah. Ketik 'reset' dengan benar untuk melanjutkan." };
+    }
+
+    const delDetailAbsen = clearSheetDataRows_("Detail_Absen");
+    const delPertemuan = clearSheetDataRows_("Pertemuan");
+    const delDetailNilai = clearSheetDataRows_("Detail_Nilai");
+    const delPenilaian = clearSheetDataRows_("Penilaian");
+    const delHasilCbt = clearSheetDataRows_("Hasil_CBT");
+
+    return {
+      success: true,
+      message: "Reset berhasil! " + delPertemuan + " pertemuan, " + delDetailAbsen + " detail absensi, " +
+               delPenilaian + " penilaian, " + delDetailNilai + " detail nilai, dan " + delHasilCbt +
+               " hasil CBT telah dibersihkan. Data master & bank soal tetap aman 100%."
+    };
+  } catch (err) {
+    return { success: false, message: "Gagal mereset data: " + err.message };
+  }
+}
+
+function getDaftarKelas() {
+  try {
+    const kelas = getAllRecords_("Kelas").filter(k => k.Status === "Aktif");
+    const siswa = getAllRecords_("Siswa").filter(s => s.Status === "Aktif");
+
+    const result = kelas.map(k => {
+      const siswaKelas = siswa.filter(s => s.ID_Kelas === k.ID_Kelas);
+      const laki = siswaKelas.filter(s => s.JK === "L").length;
+      const perempuan = siswaKelas.filter(s => s.JK === "P").length;
+      return {
+        ...k,
+        jumlahSiswa: siswaKelas.length,
+        laki: laki,
+        perempuan: perempuan
+      };
+    });
+    return { success: true, data: result };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function tambahKelas(tingkat, namaKelas) {
+  try {
+    const nama = String(namaKelas || "").trim().toUpperCase();
+    if (!tingkat || !nama) return { success: false, message: "Tingkat dan Nama Kelas wajib diisi." };
+
+    const existing = getAllRecords_("Kelas").find(k => String(k.Nama_Kelas).toUpperCase() === nama && k.Status === "Aktif");
+    if (existing) return { success: false, message: "Kelas " + nama + " sudah ada." };
+
+    const sheet = getSheet_("Kelas");
+    const newId = "KLS-" + nama.replace(/[^A-Z0-9]/g, "");
+    sheet.appendRow([newId, tingkat, nama, "Aktif"]);
+    return { success: true, message: "Kelas " + nama + " berhasil ditambahkan." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusKelas(idKelas) {
+  try {
+    const sheet = getSheet_("Kelas");
+    const rows = getAllRecords_("Kelas");
+    const target = rows.find(r => r.ID_Kelas === idKelas);
+    if (!target) return { success: false, message: "Kelas tidak ditemukan." };
+
+    sheet.getRange(target._rowIndex, 4).setValue("Arsip");
+    return { success: true, message: "Kelas berhasil dihapus dari daftar aktif (riwayat absensi lama tetap aman)." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getSiswaByKelas(idKelas) {
+  try {
+    const siswa = getAllRecords_("Siswa").filter(s => s.ID_Kelas === idKelas && s.Status === "Aktif");
+    return { success: true, data: siswa };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function tambahSiswaManual(idKelas, namaSiswa, jk) {
+  try {
+    const nama = String(namaSiswa || "").trim();
+    const jenis = String(jk || "L").trim().toUpperCase();
+    if (!nama) return { success: false, message: "Nama siswa wajib diisi." };
+
+    const existing = getAllRecords_("Siswa").find(
+      s => s.ID_Kelas === idKelas && s.Status === "Aktif" && String(s.Nama_Siswa).toLowerCase() === nama.toLowerCase()
+    );
+    if (existing) return { success: false, message: "Siswa bernama '" + nama + "' sudah terdaftar di kelas ini." };
+
+    const sheet = getSheet_("Siswa");
+    const newId = generateId_("SIS", "Siswa", "ID_Siswa");
+    sheet.appendRow([newId, idKelas, nama, jenis, "Aktif"]);
+    return { success: true, message: "Siswa " + nama + " berhasil ditambahkan." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function editSiswa(idSiswa, namaBaru, jkBaru) {
+  try {
+    const nama = String(namaBaru || "").trim();
+    const jenis = String(jkBaru || "L").trim().toUpperCase();
+    if (!idSiswa || !nama) return { success: false, message: "Nama siswa wajib diisi." };
+    if (jenis !== "L" && jenis !== "P") return { success: false, message: "Jenis kelamin harus L atau P." };
+
+    const sheet = getSheet_("Siswa");
+    const rows = getAllRecords_("Siswa");
+    const target = rows.find(r => r.ID_Siswa === idSiswa);
+    if (!target) return { success: false, message: "Data siswa tidak ditemukan." };
+
+    const dup = rows.find(
+      s => s.ID_Kelas === target.ID_Kelas && s.Status === "Aktif" && s.ID_Siswa !== idSiswa && String(s.Nama_Siswa).toLowerCase() === nama.toLowerCase()
+    );
+    if (dup) return { success: false, message: "Nama siswa '" + nama + "' sudah ada di kelas ini." };
+
+    sheet.getRange(target._rowIndex, 3, 1, 2).setValues([[nama, jenis]]);
+    return { success: true, message: "Data siswa berhasil diperbarui." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusSiswaBersih(idSiswa) {
+  try {
+    const sheet = getSheet_("Siswa");
+    const rows = getAllRecords_("Siswa");
+    const target = rows.find(r => r.ID_Siswa === idSiswa);
+    if (!target) return { success: false, message: "Siswa tidak ditemukan." };
+
+    sheet.deleteRow(target._rowIndex);
+    return { success: true, message: "Data siswa berhasil dihapus secara bersih dari database." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function importSiswaMassal(idKelas, listSiswa) {
+  try {
+    if (!Array.isArray(listSiswa) || listSiswa.length === 0) {
+      return { success: false, message: "Tidak ada data siswa yang diunggah." };
+    }
+
+    const sheet = getSheet_("Siswa");
+    const allSiswa = getAllRecords_("Siswa");
+    const existingNames = allSiswa
+      .filter(s => s.ID_Kelas === idKelas && s.Status === "Aktif")
+      .map(s => String(s.Nama_Siswa).trim().toLowerCase());
+
+    let maxNum = 0;
+    allSiswa.forEach(r => {
+      const m = String(r.ID_Siswa || "").match(/\d+$/);
+      if (m && parseInt(m[0], 10) > maxNum) maxNum = parseInt(m[0], 10);
+    });
+
+    const newRows = [];
+    let skipped = 0;
+
+    listSiswa.forEach(item => {
+      const nama = String(item.nama || "").trim();
+      let jk = String(item.jk || "L").trim().toUpperCase();
+      if (jk !== "L" && jk !== "P") jk = "L";
+
+      if (!nama) return;
+      if (existingNames.includes(nama.toLowerCase())) {
+        skipped++;
+        return;
+      }
+
+      maxNum++;
+      const newId = "SIS-" + String(maxNum).padStart(3, '0');
+      newRows.push([newId, idKelas, nama, jk, "Aktif"]);
+      existingNames.push(nama.toLowerCase());
+    });
+
+    if (newRows.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 5).setValues(newRows);
+    }
+
+    return {
+      success: true,
+      message: newRows.length + " siswa berhasil diimpor" + (skipped > 0 ? " (" + skipped + " duplikat dilewati)." : ".")
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDaftarGuru() {
+  try {
+    const guru = getAllRecords_("Guru").filter(g => g.Role === "GURU");
+    return { success: true, data: guru };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanGuru(payload) {
+  try {
+    const sheet = getSheet_("Guru");
+    const allGuru = getAllRecords_("Guru");
+    const nama = String(payload.nama || "").trim();
+    const username = String(payload.username || "").trim().toLowerCase();
+    const password = String(payload.password || "").trim();
+    const status = payload.status || "Aktif";
+
+    if (!nama || !username || !password) {
+      return { success: false, message: "Nama, Username, dan Password wajib diisi." };
+    }
+
+    if (payload.id) {
+      const dup = allGuru.find(g => String(g.Username).toLowerCase() === username && g.ID_Guru !== payload.id);
+      if (dup) return { success: false, message: "Username sudah dipakai akun lain." };
+
+      const target = allGuru.find(g => g.ID_Guru === payload.id);
+      if (!target) return { success: false, message: "Data guru tidak ditemukan." };
+
+      sheet.getRange(target._rowIndex, 2, 1, 5).setValues([[nama, username, password, "GURU", status]]);
+      sheet.getRange(target._rowIndex, 3, 1, 2).setNumberFormat("@");
+      return { success: true, message: "Data guru berhasil diperbarui." };
+    } else {
+      const dup = allGuru.find(g => String(g.Username).toLowerCase() === username);
+      if (dup) return { success: false, message: "Username '" + username + "' sudah digunakan." };
+
+      const newId = generateId_("GUR", "Guru", "ID_Guru");
+      const nextRow = sheet.getLastRow() + 1;
+      sheet.getRange(nextRow, 1, 1, 6).setValues([[newId, nama, username, password, "GURU", "Aktif"]]);
+      sheet.getRange(nextRow, 3, 1, 2).setNumberFormat("@");
+      return { success: true, message: "Akun guru " + nama + " berhasil dibuat." };
+    }
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDaftarMapel() {
+  try {
+    const mapel = getAllRecords_("Mapel");
+    return { success: true, data: mapel };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function tambahMapel(namaMapel) {
+  try {
+    const nama = String(namaMapel || "").trim();
+    if (!nama) return { success: false, message: "Nama mata pelajaran wajib diisi." };
+
+    const existing = getAllRecords_("Mapel").find(m => String(m.Nama_Mapel).toLowerCase() === nama.toLowerCase());
+    if (existing) return { success: false, message: "Mata pelajaran '" + nama + "' sudah ada." };
+
+    const sheet = getSheet_("Mapel");
+    const newId = generateId_("MPL", "Mapel", "ID_Mapel");
+    sheet.appendRow([newId, nama]);
+    return { success: true, message: "Mata pelajaran '" + nama + "' berhasil ditambahkan." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function editMapel(idMapel, namaBaru) {
+  try {
+    const nama = String(namaBaru || "").trim();
+    if (!idMapel || !nama) return { success: false, message: "Nama mata pelajaran wajib diisi." };
+
+    const sheet = getSheet_("Mapel");
+    const rows = getAllRecords_("Mapel");
+    const target = rows.find(r => r.ID_Mapel === idMapel);
+    if (!target) return { success: false, message: "Data mata pelajaran tidak ditemukan." };
+
+    const dup = rows.find(m => m.ID_Mapel !== idMapel && String(m.Nama_Mapel).toLowerCase() === nama.toLowerCase());
+    if (dup) return { success: false, message: "Mata pelajaran '" + nama + "' sudah ada." };
+
+    sheet.getRange(target._rowIndex, 2).setValue(nama);
+    return { success: true, message: "Mata pelajaran berhasil diperbarui menjadi '" + nama + "'." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusMapel(idMapel) {
+  try {
+    const sheet = getSheet_("Mapel");
+    const rows = getAllRecords_("Mapel");
+    const target = rows.find(r => r.ID_Mapel === idMapel);
+    if (!target) return { success: false, message: "Data mata pelajaran tidak ditemukan." };
+
+    sheet.deleteRow(target._rowIndex);
+    return { success: true, message: "Mata pelajaran berhasil dihapus." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDataPembagianTugas() {
+  try {
+    const guru = getAllRecords_("Guru").filter(g => g.Role === "GURU" && g.Status === "Aktif");
+    const mapel = getAllRecords_("Mapel");
+    const kelas = getAllRecords_("Kelas").filter(k => k.Status === "Aktif");
+    const penugasan = getAllRecords_("Penugasan");
+
+    const detailTugas = penugasan.map(t => {
+      const g = guru.find(x => x.ID_Guru === t.ID_Guru) || {};
+      const m = mapel.find(x => x.ID_Mapel === t.ID_Mapel) || {};
+      const k = kelas.find(x => x.ID_Kelas === t.ID_Kelas) || {};
+      return {
+        ...t,
+        Nama_Guru: g.Nama_Guru || "(Guru Nonaktif)",
+        Nama_Mapel: m.Nama_Mapel || "-",
+        Nama_Kelas: k.Nama_Kelas || "(Kelas Arsip)"
+      };
+    });
+
+    return {
+      success: true,
+      guru: guru,
+      mapel: mapel,
+      kelas: kelas,
+      penugasan: detailTugas
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanPembagianTugas(idGuru, idMapel, listIdKelas) {
+  try {
+    if (!idGuru || !idMapel || !Array.isArray(listIdKelas) || listIdKelas.length === 0) {
+      return { success: false, message: "Pilih Guru, Mata Pelajaran, dan minimal 1 Kelas." };
+    }
+
+    const sheet = getSheet_("Penugasan");
+    const existing = getAllRecords_("Penugasan");
+    const allGuru = getAllRecords_("Guru");
+    const allKelas = getAllRecords_("Kelas");
+    const allMapel = getAllRecords_("Mapel");
+
+    const mapelObj = allMapel.find(m => m.ID_Mapel === idMapel) || {};
+    const namaMapel = mapelObj.Nama_Mapel || idMapel;
+
+    const conflicts = [];
+    listIdKelas.forEach(idKelas => {
+      const dupOtherGuru = existing.find(t => t.ID_Mapel === idMapel && t.ID_Kelas === idKelas && t.ID_Guru !== idGuru);
+      if (dupOtherGuru) {
+        const gObj = allGuru.find(g => g.ID_Guru === dupOtherGuru.ID_Guru) || {};
+        const kObj = allKelas.find(k => k.ID_Kelas === idKelas) || {};
+        if (String(gObj.Status || "Aktif") === "Aktif") {
+          conflicts.push("Kelas " + (kObj.Nama_Kelas || idKelas) + " sudah diajar oleh " + (gObj.Nama_Guru || "guru lain"));
+        }
+      }
+    });
+
+    if (conflicts.length > 0) {
+      return {
+        success: false,
+        message: "Penugasan dibatalkan untuk mencegah dobel pengajar pada mapel " + namaMapel + ": " + conflicts.join("; ") + ". Hapus penugasan lama terlebih dahulu jika ingin memindahkan pengajar."
+      };
+    }
+
+    let maxNum = 0;
+    existing.forEach(r => {
+      const m = String(r.ID_Tugas || "").match(/\d+$/);
+      if (m && parseInt(m[0], 10) > maxNum) maxNum = parseInt(m[0], 10);
+    });
+
+    const newRows = [];
+    let addedCount = 0;
+
+    listIdKelas.forEach(idKelas => {
+      const alreadyExists = existing.some(
+        t => t.ID_Guru === idGuru && t.ID_Mapel === idMapel && t.ID_Kelas === idKelas
+      );
+      if (!alreadyExists) {
+        maxNum++;
+        const newId = "TGS-" + String(maxNum).padStart(3, '0');
+        newRows.push([newId, idGuru, idMapel, idKelas]);
+        addedCount++;
+      }
+    });
+
+    if (newRows.length > 0) {
+      sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, 4).setValues(newRows);
+    }
+
+    return {
+      success: true,
+      message: addedCount > 0
+        ? addedCount + " penugasan kelas berhasil disimpan."
+        : "Semua kelas yang dipilih sudah ditugaskan untuk guru & mapel tersebut."
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusPenugasan(idTugas) {
+  try {
+    const sheet = getSheet_("Penugasan");
+    const rows = getAllRecords_("Penugasan");
+    const target = rows.find(r => r.ID_Tugas === idTugas);
+    if (!target) return { success: false, message: "Data penugasan tidak ditemukan." };
+
+    sheet.deleteRow(target._rowIndex);
+    return { success: true, message: "Penugasan berhasil dihapus." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+// ============================================================================
+// 3. API GURU (SIDEBAR, ISI ABSEN, REKAP & RIWAYAT PERTEMUAN PER SEMESTER)
+// ============================================================================
+
+function getSidebarGuru(idGuru) {
+  try {
+    const tugas = getAllRecords_("Penugasan").filter(t => t.ID_Guru === idGuru);
+    const mapelList = getAllRecords_("Mapel");
+    const kelasList = getAllRecords_("Kelas").filter(k => k.Status === "Aktif");
+    const siswaList = getAllRecords_("Siswa").filter(s => s.Status === "Aktif");
+
+    const grouped = {};
+    tugas.forEach(t => {
+      const m = mapelList.find(x => x.ID_Mapel === t.ID_Mapel);
+      const k = kelasList.find(x => x.ID_Kelas === t.ID_Kelas);
+      if (!m || !k) return;
+
+      const siswaKelas = siswaList.filter(s => s.ID_Kelas === k.ID_Kelas);
+      const laki = siswaKelas.filter(s => String(s.JK).trim().toUpperCase() === "L").length;
+      const perempuan = siswaKelas.filter(s => String(s.JK).trim().toUpperCase() === "P").length;
+
+      if (!grouped[m.ID_Mapel]) {
+        grouped[m.ID_Mapel] = {
+          idMapel: m.ID_Mapel,
+          namaMapel: m.Nama_Mapel,
+          kelas: []
+        };
+      }
+      grouped[m.ID_Mapel].kelas.push({
+        idTugas: t.ID_Tugas,
+        idKelas: k.ID_Kelas,
+        namaKelas: k.Nama_Kelas,
+        tingkat: k.Tingkat,
+        jumlahSiswa: siswaKelas.length,
+        laki: laki,
+        perempuan: perempuan
+      });
+    });
+
+    const menuSidebar = Object.values(grouped).sort((a, b) =>
+      String(a.namaMapel).localeCompare(String(b.namaMapel), "id", { sensitivity: "base" })
+    );
+
+    return { success: true, menu: menuSidebar };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getFormAbsensi(idTugas) {
+  try {
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === idTugas);
+    if (!tugas) return { success: false, message: "Data penugasan kelas tidak ditemukan." };
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const siswa = getAllRecords_("Siswa").filter(s => s.ID_Kelas === tugas.ID_Kelas && s.Status === "Aktif");
+    const pertemuan = getAllRecords_("Pertemuan").filter(
+      p => p.ID_Tugas === idTugas && isPertemuanInActiveSemester_(p, activeTag, config)
+    );
+
+    const laki = siswa.filter(s => String(s.JK).trim().toUpperCase() === "L").length;
+    const perempuan = siswa.filter(s => String(s.JK).trim().toUpperCase() === "P").length;
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+
+    return {
+      success: true,
+      info: {
+        idTugas: tugas.ID_Tugas,
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas,
+        pertemuanBerikutnya: pertemuan.length + 1,
+        tanggalHariIni: today,
+        jumlahSiswa: siswa.length,
+        laki: laki,
+        perempuan: perempuan
+      },
+      siswa: siswa
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanAbsensiPertemuan(payload) {
+  try {
+    const { idPertemuan, idTugas, tanggal, materi, absensi } = payload;
+
+    if (!idTugas || !tanggal) {
+      return { success: false, message: "Tanggal absensi wajib diisi." };
+    }
+    if (!String(materi || "").trim()) {
+      return { success: false, message: "Materi pembelajaran hari ini wajib diisi." };
+    }
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const sheetPertemuan = ensurePertemuanSemesterColumn_();
+    const sheetDetail = getSheet_("Detail_Absen");
+    const allPertemuan = getAllRecords_("Pertemuan");
+    const allDetail = getAllRecords_("Detail_Absen");
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+
+    if (idPertemuan) {
+      if (config.Izinkan_Guru_Edit_Absen !== "YA") {
+        return { success: false, message: "Pengeditan absensi terkunci oleh Operator Madrasah." };
+      }
+
+      const targetP = allPertemuan.find(p => p.ID_Pertemuan === idPertemuan);
+      if (!targetP) return { success: false, message: "Data pertemuan tidak ditemukan." };
+
+      sheetPertemuan.getRange(targetP._rowIndex, 3).setNumberFormat("@").setValue(tanggal);
+      sheetPertemuan.getRange(targetP._rowIndex, 5).setValue(String(materi).trim());
+
+      absensi.forEach(item => {
+        const st = ["A", "I", "S"].includes(item.status) ? item.status : "H";
+        const ket = String(item.keterangan || "").trim();
+        const targetD = allDetail.find(d => d.ID_Pertemuan === idPertemuan && d.ID_Siswa === item.idSiswa);
+        if (targetD) {
+          sheetDetail.getRange(targetD._rowIndex, 4, 1, 2).setValues([[st, ket]]);
+        }
+      });
+
+      return { success: true, message: "Perubahan absensi pertemuan berhasil disimpan." };
+    } else {
+      const tugasPertemuan = allPertemuan.filter(
+        p => p.ID_Tugas === idTugas && isPertemuanInActiveSemester_(p, activeTag, config)
+      );
+      const pertemuanKe = tugasPertemuan.length + 1;
+      const newPertemuanId = generateId_("PRT", "Pertemuan", "ID_Pertemuan");
+
+      const nextRowP = sheetPertemuan.getLastRow() + 1;
+      sheetPertemuan.getRange(nextRowP, 1, 1, 7).setValues([[
+        newPertemuanId,
+        idTugas,
+        tanggal,
+        pertemuanKe,
+        String(materi).trim(),
+        nowStr,
+        activeTag
+      ]]);
+      sheetPertemuan.getRange(nextRowP, 3).setNumberFormat("@");
+
+      let maxDtl = 0;
+      allDetail.forEach(r => {
+        const m = String(r.ID_Detail || "").match(/\d+$/);
+        if (m && parseInt(m[0], 10) > maxDtl) maxDtl = parseInt(m[0], 10);
+      });
+
+      const detailRows = absensi.map(item => {
+        maxDtl++;
+        const newDtlId = "DTL-" + String(maxDtl).padStart(3, '0');
+        const st = ["A", "I", "S"].includes(item.status) ? item.status : "H";
+        const ket = String(item.keterangan || "").trim();
+        return [newDtlId, newPertemuanId, item.idSiswa, st, ket];
+      });
+
+      if (detailRows.length > 0) {
+        sheetDetail.getRange(sheetDetail.getLastRow() + 1, 1, detailRows.length, 5).setValues(detailRows);
+      }
+
+      return {
+        success: true,
+        message: "Absensi Pertemuan ke-" + pertemuanKe + " berhasil disimpan!"
+      };
+    }
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getRekapDanRiwayat(idTugas, filterBulan) {
+  try {
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === idTugas);
+    if (!tugas) return { success: false, message: "Penugasan tidak ditemukan." };
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const siswaList = getAllRecords_("Siswa").filter(s => s.ID_Kelas === tugas.ID_Kelas && s.Status === "Aktif");
+
+    let pertemuanList = getAllRecords_("Pertemuan").filter(
+      p => p.ID_Tugas === idTugas && isPertemuanInActiveSemester_(p, activeTag, config)
+    );
+    pertemuanList.sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)) || Number(a.Pertemuan_Ke) - Number(b.Pertemuan_Ke));
+
+    const filteredPertemuan = (!filterBulan || filterBulan === "ALL")
+      ? pertemuanList
+      : pertemuanList.filter(p => {
+          const parts = String(p.Tanggal).split("-");
+          return parts.length >= 2 && parts[1] === filterBulan;
+        });
+
+    const filteredPertemuanIds = filteredPertemuan.map(p => p.ID_Pertemuan);
+    const allDetails = getAllRecords_("Detail_Absen").filter(d => filteredPertemuanIds.includes(d.ID_Pertemuan));
+    const totalPertemuanKelas = filteredPertemuan.length;
+
+    const rekapSiswa = siswaList.map(s => {
+      const catatan = allDetails.filter(d => d.ID_Siswa === s.ID_Siswa);
+      const a = catatan.filter(c => c.Status === "A").length;
+      const i = catatan.filter(c => c.Status === "I").length;
+      const sCount = catatan.filter(c => c.Status === "S").length;
+      const h = catatan.filter(c => c.Status === "H").length;
+      const jpIndividu = h + i + sCount + a;
+
+      return {
+        idSiswa: s.ID_Siswa,
+        namaSiswa: s.Nama_Siswa,
+        jk: s.JK,
+        JP: jpIndividu,
+        H: h,
+        I: i,
+        S: sCount,
+        A: a
+      };
+    });
+
+    const riwayat = [...pertemuanList].reverse().map(p => {
+      const dtl = getAllRecords_("Detail_Absen").filter(d => d.ID_Pertemuan === p.ID_Pertemuan);
+      return {
+        idPertemuan: p.ID_Pertemuan,
+        tanggal: p.Tanggal,
+        pertemuanKe: p.Pertemuan_Ke,
+        materi: p.Materi,
+        jumlahTidakHadir: dtl.filter(x => x.Status !== "H").length
+      };
+    });
+
+    return {
+      success: true,
+      info: {
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas,
+        tahunPelajaran: config.Tahun_Pelajaran,
+        semesterAktif: config.Semester_Aktif,
+        izinkanEdit: config.Izinkan_Guru_Edit_Absen === "YA",
+        totalPertemuanFilter: totalPertemuanKelas,
+        totalPertemuanSemua: pertemuanList.length
+      },
+      rekapSiswa: rekapSiswa,
+      riwayatPertemuan: riwayat
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDetailPertemuan(idPertemuan) {
+  try {
+    const pertemuan = getAllRecords_("Pertemuan").find(p => p.ID_Pertemuan === idPertemuan);
+    if (!pertemuan) return { success: false, message: "Pertemuan tidak ditemukan." };
+
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === pertemuan.ID_Tugas) || {};
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const allSiswa = getAllRecords_("Siswa");
+    const details = getAllRecords_("Detail_Absen").filter(d => d.ID_Pertemuan === idPertemuan);
+    const config = getPengaturan_();
+
+    const daftarHadir = details.map(d => {
+      const s = allSiswa.find(x => x.ID_Siswa === d.ID_Siswa) || {};
+      return {
+        idDetail: d.ID_Detail,
+        idSiswa: d.ID_Siswa,
+        namaSiswa: s.Nama_Siswa || "(Siswa)",
+        jk: s.JK || "L",
+        status: d.Status,
+        keterangan: d.Keterangan || ""
+      };
+    });
+
+    return {
+      success: true,
+      pertemuan: {
+        idPertemuan: pertemuan.ID_Pertemuan,
+        idTugas: pertemuan.ID_Tugas,
+        tanggal: pertemuan.Tanggal,
+        pertemuanKe: pertemuan.Pertemuan_Ke,
+        materi: pertemuan.Materi,
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas,
+        izinkanEdit: config.Izinkan_Guru_Edit_Absen === "YA"
+      },
+      daftarHadir: daftarHadir
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+// ============================================================================
+// 4. API DAFTAR NILAI / ULANGAN (UH 1-8, PTS, PAS/PAT & BOBOT RDM)
+// ============================================================================
+
+function ensureNilaiSheets_() {
+  getOrCreateSheet_("Penilaian", [
+    "ID_Nilai", "ID_Tugas", "Semester_Info", "Jenis_Penilaian", "Tanggal", "Materi", "Waktu_Input"
+  ]);
+  getOrCreateSheet_("Detail_Nilai", [
+    "ID_Detail_Nilai", "ID_Nilai", "ID_Siswa", "Nilai", "Keterangan"
+  ]);
+}
+
+function getFormNilai(idTugas, jenisPenilaian) {
+  try {
+    ensureNilaiSheets_();
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === idTugas);
+    if (!tugas) return { success: false, message: "Data penugasan kelas tidak ditemukan." };
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const siswa = getAllRecords_("Siswa").filter(s => s.ID_Kelas === tugas.ID_Kelas && s.Status === "Aktif");
+
+    const jenis = String(jenisPenilaian || "UH 1").trim();
+    const allPenilaian = getAllRecords_("Penilaian").filter(
+      p => p.ID_Tugas === idTugas && String(p.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase()
+    );
+    const existingPenilaian = allPenilaian.find(p => String(p.Jenis_Penilaian).trim() === jenis);
+
+    let existingDetailMap = {};
+    if (existingPenilaian) {
+      const details = getAllRecords_("Detail_Nilai").filter(d => d.ID_Nilai === existingPenilaian.ID_Nilai);
+      details.forEach(d => {
+        existingDetailMap[d.ID_Siswa] = {
+          nilai: d.Nilai === "" || d.Nilai === null || d.Nilai === undefined ? "" : String(d.Nilai),
+          keterangan: d.Keterangan || ""
+        };
+      });
+    }
+
+    const laki = siswa.filter(s => String(s.JK).trim().toUpperCase() === "L").length;
+    const perempuan = siswa.filter(s => String(s.JK).trim().toUpperCase() === "P").length;
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+
+    return {
+      success: true,
+      info: {
+        idTugas: tugas.ID_Tugas,
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas,
+        jumlahSiswa: siswa.length,
+        laki: laki,
+        perempuan: perempuan,
+        tanggalHariIni: existingPenilaian ? existingPenilaian.Tanggal : today,
+        materi: existingPenilaian ? existingPenilaian.Materi : "",
+        idNilai: existingPenilaian ? existingPenilaian.ID_Nilai : null,
+        jenisPenilaian: jenis,
+        totalPenilaianTersimpan: allPenilaian.length
+      },
+      siswa: siswa.map(s => ({
+        ID_Siswa: s.ID_Siswa,
+        Nama_Siswa: s.Nama_Siswa,
+        JK: s.JK,
+        nilai: existingDetailMap[s.ID_Siswa] ? existingDetailMap[s.ID_Siswa].nilai : "",
+        keterangan: existingDetailMap[s.ID_Siswa] ? existingDetailMap[s.ID_Siswa].keterangan : ""
+      }))
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanNilaiUlangan(payload) {
+  try {
+    ensureNilaiSheets_();
+    const { idTugas, jenisPenilaian, tanggal, materi, daftarNilai } = payload;
+
+    const jenis = String(jenisPenilaian || "").trim();
+    if (!idTugas || !jenis || !tanggal) {
+      return { success: false, message: "Jenis penilaian dan tanggal wajib diisi." };
+    }
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const sheetPenilaian = getSheet_("Penilaian");
+    const sheetDetailNilai = getSheet_("Detail_Nilai");
+    const allPenilaian = getAllRecords_("Penilaian");
+    const allDetailNilai = getAllRecords_("Detail_Nilai");
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+
+    const existing = allPenilaian.find(
+      p => p.ID_Tugas === idTugas &&
+           String(p.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase() &&
+           String(p.Jenis_Penilaian).trim() === jenis
+    );
+
+    if (existing) {
+      sheetPenilaian.getRange(existing._rowIndex, 5).setNumberFormat("@").setValue(tanggal);
+      sheetPenilaian.getRange(existing._rowIndex, 6).setValue(String(materi || "").trim());
+      sheetPenilaian.getRange(existing._rowIndex, 7).setValue(nowStr);
+
+      let maxDtl = 0;
+      allDetailNilai.forEach(r => {
+        const m = String(r.ID_Detail_Nilai || "").match(/\d+$/);
+        if (m && parseInt(m[0], 10) > maxDtl) maxDtl = parseInt(m[0], 10);
+      });
+
+      const rowsToAppend = [];
+      daftarNilai.forEach(item => {
+        const valNilai = item.nilai === "" || item.nilai === null || item.nilai === undefined ? "" : Number(item.nilai);
+        const ket = String(item.keterangan || "").trim();
+        const targetD = allDetailNilai.find(d => d.ID_Nilai === existing.ID_Nilai && d.ID_Siswa === item.idSiswa);
+        if (targetD) {
+          sheetDetailNilai.getRange(targetD._rowIndex, 4, 1, 2).setValues([[valNilai, ket]]);
+        } else {
+          maxDtl++;
+          rowsToAppend.push(["DNL-" + String(maxDtl).padStart(3, '0'), existing.ID_Nilai, item.idSiswa, valNilai, ket]);
+        }
+      });
+
+      if (rowsToAppend.length > 0) {
+        sheetDetailNilai.getRange(sheetDetailNilai.getLastRow() + 1, 1, rowsToAppend.length, 5).setValues(rowsToAppend);
+      }
+
+      return { success: true, message: "Daftar nilai " + jenis + " berhasil diperbarui!" };
+    } else {
+      const newIdNilai = generateId_("NIL", "Penilaian", "ID_Nilai");
+      const nextRow = sheetPenilaian.getLastRow() + 1;
+      sheetPenilaian.getRange(nextRow, 1, 1, 7).setValues([[
+        newIdNilai,
+        idTugas,
+        activeTag,
+        jenis,
+        tanggal,
+        String(materi || "").trim(),
+        nowStr
+      ]]);
+      sheetPenilaian.getRange(nextRow, 5).setNumberFormat("@");
+
+      let maxDtl = 0;
+      allDetailNilai.forEach(r => {
+        const m = String(r.ID_Detail_Nilai || "").match(/\d+$/);
+        if (m && parseInt(m[0], 10) > maxDtl) maxDtl = parseInt(m[0], 10);
+      });
+
+      const newDetailRows = daftarNilai.map(item => {
+        maxDtl++;
+        const valNilai = item.nilai === "" || item.nilai === null || item.nilai === undefined ? "" : Number(item.nilai);
+        const ket = String(item.keterangan || "").trim();
+        return ["DNL-" + String(maxDtl).padStart(3, '0'), newIdNilai, item.idSiswa, valNilai, ket];
+      });
+
+      if (newDetailRows.length > 0) {
+        sheetDetailNilai.getRange(sheetDetailNilai.getLastRow() + 1, 1, newDetailRows.length, 5).setValues(newDetailRows);
+      }
+
+      return { success: true, message: "Daftar nilai " + jenis + " berhasil disimpan!" };
+    }
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getRekapDanRiwayatNilai(idTugas) {
+  try {
+    ensureNilaiSheets_();
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === idTugas);
+    if (!tugas) return { success: false, message: "Penugasan tidak ditemukan." };
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const siswaList = getAllRecords_("Siswa").filter(s => s.ID_Kelas === tugas.ID_Kelas && s.Status === "Aktif");
+
+    const jenisOrder = ["UH 1", "UH 2", "UH 3", "UH 4", "UH 5", "UH 6", "UH 7", "UH 8", "PTS", "PAS/PAT"];
+    const penilaianList = getAllRecords_("Penilaian").filter(
+      p => p.ID_Tugas === idTugas && String(p.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase()
+    );
+    penilaianList.sort((a, b) => {
+      const idxA = jenisOrder.indexOf(String(a.Jenis_Penilaian).trim());
+      const idxB = jenisOrder.indexOf(String(b.Jenis_Penilaian).trim());
+      return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+    });
+
+    const penilaianIds = penilaianList.map(p => p.ID_Nilai);
+    const allDetails = getAllRecords_("Detail_Nilai").filter(d => penilaianIds.includes(d.ID_Nilai));
+
+    const mapIdToJenis = {};
+    penilaianList.forEach(p => {
+      mapIdToJenis[p.ID_Nilai] = String(p.Jenis_Penilaian).trim();
+    });
+
+    const rekapNilaiSiswa = siswaList.map(s => {
+      const nilaiMap = {};
+      jenisOrder.forEach(j => { nilaiMap[j] = ""; });
+
+      const catatanSiswa = allDetails.filter(d => d.ID_Siswa === s.ID_Siswa);
+      catatanSiswa.forEach(c => {
+        const jenis = mapIdToJenis[c.ID_Nilai];
+        if (jenis && c.Nilai !== "" && c.Nilai !== null && c.Nilai !== undefined && !isNaN(Number(c.Nilai))) {
+          nilaiMap[jenis] = Number(c.Nilai);
+        }
+      });
+
+      const uhKeys = ["UH 1", "UH 2", "UH 3", "UH 4", "UH 5", "UH 6", "UH 7", "UH 8"];
+      const uhTerisi = uhKeys.map(k => nilaiMap[k]).filter(v => v !== "" && !isNaN(Number(v)));
+      const rataUH = uhTerisi.length > 0
+        ? uhTerisi.reduce((acc, cur) => acc + Number(cur), 0) / uhTerisi.length
+        : null;
+
+      const ptsVal = nilaiMap["PTS"] !== "" ? Number(nilaiMap["PTS"]) : null;
+      const pasVal = nilaiMap["PAS/PAT"] !== "" ? Number(nilaiMap["PAS/PAT"]) : null;
+
+      const hasAnyScore = rataUH !== null || ptsVal !== null || pasVal !== null;
+      const nilaiAkhir = hasAnyScore
+        ? ((rataUH || 0) * 0.55) + ((ptsVal || 0) * 0.15) + ((pasVal || 0) * 0.30)
+        : null;
+
+      return {
+        idSiswa: s.ID_Siswa,
+        namaSiswa: s.Nama_Siswa,
+        jk: s.JK,
+        nilai: nilaiMap,
+        rataUH: rataUH !== null ? Number(rataUH.toFixed(1)) : "-",
+        nilaiAkhir: nilaiAkhir !== null ? Math.round(nilaiAkhir) : "-",
+        nilaiAkhirDesimal: nilaiAkhir !== null ? Number(nilaiAkhir.toFixed(1)) : "-"
+      };
+    });
+
+    const riwayatPenilaian = penilaianList.map(p => {
+      const dtl = allDetails.filter(d => d.ID_Nilai === p.ID_Nilai);
+      const terisi = dtl.filter(d => d.Nilai !== "" && d.Nilai !== null && d.Nilai !== undefined).length;
+      return {
+        idNilai: p.ID_Nilai,
+        jenisPenilaian: p.Jenis_Penilaian,
+        tanggal: p.Tanggal,
+        materi: p.Materi || "-",
+        jumlahDinilai: terisi,
+        totalSiswa: siswaList.length
+      };
+    });
+
+    return {
+      success: true,
+      info: {
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas,
+        tahunPelajaran: config.Tahun_Pelajaran,
+        semesterAktif: config.Semester_Aktif,
+        totalPenilaian: penilaianList.length
+      },
+      rekapNilai: rekapNilaiSiswa,
+      riwayatPenilaian: riwayatPenilaian
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDetailNilai(idNilai) {
+  try {
+    ensureNilaiSheets_();
+    const penilaian = getAllRecords_("Penilaian").find(p => p.ID_Nilai === idNilai);
+    if (!penilaian) return { success: false, message: "Data penilaian tidak ditemukan." };
+
+    const tugas = getAllRecords_("Penugasan").find(t => t.ID_Tugas === penilaian.ID_Tugas) || {};
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === tugas.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === tugas.ID_Kelas) || {};
+    const allSiswa = getAllRecords_("Siswa");
+    const details = getAllRecords_("Detail_Nilai").filter(d => d.ID_Nilai === idNilai);
+
+    const daftarNilai = details.map(d => {
+      const s = allSiswa.find(x => x.ID_Siswa === d.ID_Siswa) || {};
+      return {
+        idSiswa: d.ID_Siswa,
+        namaSiswa: s.Nama_Siswa || "(Siswa)",
+        jk: s.JK || "L",
+        nilai: d.Nilai === "" || d.Nilai === null || d.Nilai === undefined ? "" : d.Nilai,
+        keterangan: d.Keterangan || ""
+      };
+    });
+
+    return {
+      success: true,
+      penilaian: {
+        idNilai: penilaian.ID_Nilai,
+        idTugas: penilaian.ID_Tugas,
+        jenisPenilaian: penilaian.Jenis_Penilaian,
+        tanggal: penilaian.Tanggal,
+        materi: penilaian.Materi || "-",
+        namaMapel: mapel.Nama_Mapel,
+        namaKelas: kelas.Nama_Kelas
+      },
+      daftarNilai: daftarNilai
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusNilaiUlangan(idNilai) {
+  try {
+    ensureNilaiSheets_();
+    const sheetP = getSheet_("Penilaian");
+    const sheetD = getSheet_("Detail_Nilai");
+    const rowsP = getAllRecords_("Penilaian");
+    const targetP = rowsP.find(p => p.ID_Nilai === idNilai);
+    if (!targetP) return { success: false, message: "Data penilaian tidak ditemukan." };
+
+    const rowsD = getAllRecords_("Detail_Nilai").filter(d => d.ID_Nilai === idNilai);
+    rowsD.sort((a, b) => b._rowIndex - a._rowIndex).forEach(d => {
+      sheetD.deleteRow(d._rowIndex);
+    });
+
+    sheetP.deleteRow(targetP._rowIndex);
+    return { success: true, message: "Data penilaian " + targetP.Jenis_Penilaian + " berhasil dihapus." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+// ============================================================================
+// 5. MODUL CBT MTs EL-SYARIEF (3 SHEET BARU: Ujian_CBT, Soal_CBT, Hasil_CBT)
+// ============================================================================
+
+function ensureCbtSheets_() {
+  getOrCreateSheet_("Ujian_CBT", [
+    "ID_Ujian", "ID_Guru", "ID_Mapel", "Daftar_ID_Kelas", "Jenis_Ujian",
+    "Judul_Ujian", "Semester_Info", "Durasi_Menit", "Batas_Keluar",
+    "Opsi_PG", "Jumlah_PG", "Jumlah_Isian", "Bobot_PG", "Bobot_Isian",
+    "Acak_Soal", "Acak_Opsi", "Token", "Status", "Waktu_Buat"
+  ]);
+  getOrCreateSheet_("Soal_CBT", [
+    "ID_Soal", "ID_Ujian", "Nomor", "Tipe", "Pertanyaan", "Gambar_URL",
+    "Opsi_A", "Opsi_B", "Opsi_C", "Opsi_D", "Kunci_Jawaban", "Poin"
+  ]);
+  getOrCreateSheet_("Hasil_CBT", [
+    "ID_Hasil", "ID_Ujian", "ID_Siswa", "ID_Kelas", "Status",
+    "Jumlah_Pelanggaran", "Waktu_Mulai", "Waktu_Selesai", "Jawaban_JSON",
+    "Skor_PG", "Skor_Isian", "Nilai_Akhir", "Terkirim_Buku_Nilai"
+  ]);
+}
+
+function generateTokenCbt_(existingTokens) {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let token = "";
+  do {
+    token = "";
+    for (let i = 0; i < 6; i++) {
+      token += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+  } while (existingTokens.includes(token));
+  return token;
+}
+
+function getDaftarUjianCBT(idGuru) {
+  try {
+    ensureCbtSheets_();
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapelList = getAllRecords_("Mapel");
+    const kelasList = getAllRecords_("Kelas");
+    const soalList = getAllRecords_("Soal_CBT");
+    const hasilList = getAllRecords_("Hasil_CBT");
+
+    const ujianList = getAllRecords_("Ujian_CBT").filter(
+      u => u.ID_Guru === idGuru && String(u.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase()
+    );
+
+    const data = ujianList.reverse().map(u => {
+      const m = mapelList.find(x => x.ID_Mapel === u.ID_Mapel) || {};
+      const kIds = String(u.Daftar_ID_Kelas || "").split(",").map(s => s.trim()).filter(Boolean);
+      const namaKelasArr = kIds.map(kid => {
+        const k = kelasList.find(x => x.ID_Kelas === kid);
+        return k ? k.Nama_Kelas : kid;
+      });
+      const jumlahSoalTersimpan = soalList.filter(s => s.ID_Ujian === u.ID_Ujian).length;
+      const peserta = hasilList.filter(h => h.ID_Ujian === u.ID_Ujian);
+
+      return {
+        idUjian: u.ID_Ujian,
+        idMapel: u.ID_Mapel,
+        namaMapel: m.Nama_Mapel || "-",
+        daftarIdKelas: kIds,
+        namaKelasGabungan: namaKelasArr.join(", "),
+        jenisUjian: u.Jenis_Ujian,
+        judulUjian: u.Judul_Ujian,
+        durasiMenit: Number(u.Durasi_Menit) || 60,
+        batasKeluar: Number(u.Batas_Keluar) || 0,
+        opsiPg: u.Opsi_PG || "A-D",
+        jumlahPg: Number(u.Jumlah_PG) || 0,
+        jumlahIsian: Number(u.Jumlah_Isian) || 0,
+        bobotPg: Number(u.Bobot_PG) || 100,
+        bobotIsian: Number(u.Bobot_Isian) || 0,
+        acakSoal: String(u.Acak_Soal) === "YA",
+        acakOpsi: String(u.Acak_Opsi) === "YA",
+        token: String(u.Token || ""),
+        status: String(u.Status || "Draft"),
+        jumlahSoalTersimpan: jumlahSoalTersimpan,
+        totalSoalTarget: (Number(u.Jumlah_PG) || 0) + (Number(u.Jumlah_Isian) || 0),
+        jumlahPeserta: peserta.length,
+        jumlahSelesai: peserta.filter(p => p.Status === "Selesai").length
+      };
+    });
+
+    return { success: true, data: data };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanUjianCBT(payload) {
+  try {
+    ensureCbtSheets_();
+    const {
+      idUjian, idGuru, idMapel, daftarIdKelas, jenisUjian, judulUjian,
+      durasiMenit, batasKeluar, opsiPg, jumlahPg, jumlahIsian,
+      bobotPg, bobotIsian, acakSoal, acakOpsi, tokenCustom
+    } = payload;
+
+    if (!idGuru || !idMapel || !Array.isArray(daftarIdKelas) || daftarIdKelas.length === 0) {
+      return { success: false, message: "Mata pelajaran dan minimal 1 kelas target wajib dipilih." };
+    }
+    const jenis = String(jenisUjian || "UH").trim();
+    if (jenis !== "UH" && jenis !== "PTS") {
+      return { success: false, message: "Jenis ujian CBT hanya mendukung UH atau PTS." };
+    }
+
+    const jmlPg = Math.max(0, parseInt(jumlahPg, 10) || 0);
+    const jmlIsian = Math.max(0, parseInt(jumlahIsian, 10) || 0);
+    if (jmlPg + jmlIsian <= 0) {
+      return { success: false, message: "Jumlah soal PG + Isian minimal harus 1 soal." };
+    }
+
+    const bPg = Number(bobotPg) || 0;
+    const bIsian = Number(bobotIsian) || 0;
+    if (bPg + bIsian !== 100) {
+      return { success: false, message: "Total persentase bobot PG + Isian harus 100%." };
+    }
+
+    const sheet = getSheet_("Ujian_CBT");
+    const allUjian = getAllRecords_("Ujian_CBT");
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+    const kelasJoined = daftarIdKelas.join(",");
+    const judul = String(judulUjian || (jenis + " CBT")).trim();
+
+    if (idUjian) {
+      const target = allUjian.find(u => u.ID_Ujian === idUjian);
+      if (!target) return { success: false, message: "Data ujian tidak ditemukan." };
+      const tokenFinal = String(tokenCustom || target.Token || "").trim().toUpperCase();
+
+      sheet.getRange(target._rowIndex, 3, 1, 16).setValues([[
+        idMapel, kelasJoined, jenis, judul, activeTag,
+        Number(durasiMenit) || 60, Number(batasKeluar) || 0,
+        opsiPg || "A-D", jmlPg, jmlIsian, bPg, bIsian,
+        acakSoal ? "YA" : "TIDAK", acakOpsi ? "YA" : "TIDAK",
+        tokenFinal, target.Status || "Draft"
+      ]]);
+      sheet.getRange(target._rowIndex, 17).setNumberFormat("@");
+
+      return {
+        success: true,
+        idUjian: idUjian,
+        token: tokenFinal,
+        message: "Pengaturan ujian CBT berhasil diperbarui!"
+      };
+    } else {
+      const existingTokens = allUjian.map(u => String(u.Token || "").toUpperCase());
+      const tokenBaru = String(tokenCustom || "").trim().toUpperCase() || generateTokenCbt_(existingTokens);
+      const newIdUjian = "CBT-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMddHHmmss");
+      const nextRow = sheet.getLastRow() + 1;
+
+      sheet.getRange(nextRow, 1, 1, 19).setValues([[
+        newIdUjian, idGuru, idMapel, kelasJoined, jenis,
+        judul, activeTag, Number(durasiMenit) || 60, Number(batasKeluar) || 0,
+        opsiPg || "A-D", jmlPg, jmlIsian, bPg, bIsian,
+        acakSoal ? "YA" : "TIDAK", acakOpsi ? "YA" : "TIDAK",
+        tokenBaru, "Aktif", nowStr
+      ]]);
+      sheet.getRange(nextRow, 17).setNumberFormat("@");
+
+      return {
+        success: true,
+        idUjian: newIdUjian,
+        token: tokenBaru,
+        message: "Ujian CBT berhasil dibuat dengan Token: " + tokenBaru
+      };
+    }
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function hapusUjianCBT(idUjian) {
+  try {
+    ensureCbtSheets_();
+    const sheetU = getSheet_("Ujian_CBT");
+    const sheetS = getSheet_("Soal_CBT");
+    const sheetH = getSheet_("Hasil_CBT");
+
+    const targetU = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!targetU) return { success: false, message: "Ujian tidak ditemukan." };
+
+    getAllRecords_("Hasil_CBT").filter(h => h.ID_Ujian === idUjian)
+      .sort((a, b) => b._rowIndex - a._rowIndex)
+      .forEach(h => sheetH.deleteRow(h._rowIndex));
+
+    getAllRecords_("Soal_CBT").filter(s => s.ID_Ujian === idUjian)
+      .sort((a, b) => b._rowIndex - a._rowIndex)
+      .forEach(s => sheetS.deleteRow(s._rowIndex));
+
+    sheetU.deleteRow(targetU._rowIndex);
+    return { success: true, message: "Ujian CBT beserta soal dan riwayat pesertanya berhasil dihapus." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function ubahStatusUjianCBT(idUjian, statusBaru) {
+  try {
+    ensureCbtSheets_();
+    const sheet = getSheet_("Ujian_CBT");
+    const target = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!target) return { success: false, message: "Ujian tidak ditemukan." };
+
+    const st = ["Draft", "Aktif", "Selesai"].includes(statusBaru) ? statusBaru : "Aktif";
+    sheet.getRange(target._rowIndex, 18).setValue(st);
+    return { success: true, message: "Status ujian diubah menjadi: " + st };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getDetailUjianCBT(idUjian) {
+  try {
+    ensureCbtSheets_();
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!ujian) return { success: false, message: "Ujian tidak ditemukan." };
+
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === ujian.ID_Mapel) || {};
+    const kelasList = getAllRecords_("Kelas");
+    const kIds = String(ujian.Daftar_ID_Kelas || "").split(",").map(s => s.trim()).filter(Boolean);
+    const namaKelasArr = kIds.map(kid => {
+      const k = kelasList.find(x => x.ID_Kelas === kid);
+      return k ? k.Nama_Kelas : kid;
+    });
+
+    const soal = getAllRecords_("Soal_CBT")
+      .filter(s => s.ID_Ujian === idUjian)
+      .sort((a, b) => Number(a.Nomor) - Number(b.Nomor))
+      .map(s => ({
+        idSoal: s.ID_Soal,
+        nomor: Number(s.Nomor),
+        tipe: s.Tipe,
+        pertanyaan: s.Pertanyaan,
+        gambarUrl: s.Gambar_URL || "",
+        opsiA: s.Opsi_A || "",
+        opsiB: s.Opsi_B || "",
+        opsiC: s.Opsi_C || "",
+        opsiD: s.Opsi_D || "",
+        kunciJawaban: String(s.Kunci_Jawaban || ""),
+        poin: Number(s.Poin) || 1
+      }));
+
+    return {
+      success: true,
+      ujian: {
+        idUjian: ujian.ID_Ujian,
+        idMapel: ujian.ID_Mapel,
+        namaMapel: mapel.Nama_Mapel || "-",
+        daftarIdKelas: kIds,
+        namaKelasGabungan: namaKelasArr.join(", "),
+        jenisUjian: ujian.Jenis_Ujian,
+        judulUjian: ujian.Judul_Ujian,
+        durasiMenit: Number(ujian.Durasi_Menit) || 60,
+        batasKeluar: Number(ujian.Batas_Keluar) || 0,
+        opsiPg: ujian.Opsi_PG || "A-D",
+        jumlahPg: Number(ujian.Jumlah_PG) || 0,
+        jumlahIsian: Number(ujian.Jumlah_Isian) || 0,
+        bobotPg: Number(ujian.Bobot_PG) || 100,
+        bobotIsian: Number(ujian.Bobot_Isian) || 0,
+        acakSoal: String(ujian.Acak_Soal) === "YA",
+        acakOpsi: String(ujian.Acak_Opsi) === "YA",
+        token: String(ujian.Token || ""),
+        status: String(ujian.Status || "Draft")
+      },
+      soal: soal
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanSoalCBT(idUjian, daftarSoal) {
+  try {
+    ensureCbtSheets_();
+    if (!idUjian || !Array.isArray(daftarSoal) || daftarSoal.length === 0) {
+      return { success: false, message: "Daftar soal tidak boleh kosong." };
+    }
+
+    const sheetSoal = getSheet_("Soal_CBT");
+    const existingSoal = getAllRecords_("Soal_CBT");
+
+    // Hapus soal lama ujian ini agar nomor urut bersih & konsisten
+    existingSoal.filter(s => s.ID_Ujian === idUjian)
+      .sort((a, b) => b._rowIndex - a._rowIndex)
+      .forEach(s => sheetSoal.deleteRow(s._rowIndex));
+
+    const remainingSoal = getAllRecords_("Soal_CBT");
+    let maxNum = 0;
+    remainingSoal.forEach(r => {
+      const m = String(r.ID_Soal || "").match(/\d+$/);
+      if (m && parseInt(m[0], 10) > maxNum) maxNum = parseInt(m[0], 10);
+    });
+
+    const newRows = daftarSoal.map((s, idx) => {
+      maxNum++;
+      const newId = "SOL-" + String(maxNum).padStart(4, '0');
+      const tipe = s.tipe === "ISIAN" ? "ISIAN" : "PG";
+      return [
+        newId,
+        idUjian,
+        idx + 1,
+        tipe,
+        String(s.pertanyaan || "").trim(),
+        String(s.gambarUrl || "").trim(),
+        tipe === "PG" ? String(s.opsiA || "").trim() : "",
+        tipe === "PG" ? String(s.opsiB || "").trim() : "",
+        tipe === "PG" ? String(s.opsiC || "").trim() : "",
+        tipe === "PG" ? String(s.opsiD || "").trim() : "",
+        tipe === "PG" ? String(s.kunciJawaban || "A").trim().toUpperCase() : String(s.kunciJawaban || "").trim(),
+        Number(s.poin) || 1
+      ];
+    });
+
+    sheetSoal.getRange(sheetSoal.getLastRow() + 1, 1, newRows.length, 12).setValues(newRows);
+    return {
+      success: true,
+      message: newRows.length + " butir soal CBT berhasil disimpan!"
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function getMonitoringCBT(idUjian) {
+  try {
+    ensureCbtSheets_();
+    const detail = getDetailUjianCBT(idUjian);
+    if (!detail.success) return detail;
+
+    const ujian = detail.ujian;
+    const soalList = detail.soal;
+    const allSiswa = getAllRecords_("Siswa").filter(
+      s => ujian.daftarIdKelas.includes(s.ID_Kelas) && s.Status === "Aktif"
+    );
+    const kelasList = getAllRecords_("Kelas");
+    const hasilList = getAllRecords_("Hasil_CBT").filter(h => h.ID_Ujian === idUjian);
+
+    const peserta = allSiswa.map(s => {
+      const k = kelasList.find(x => x.ID_Kelas === s.ID_Kelas) || {};
+      const h = hasilList.find(x => x.ID_Siswa === s.ID_Siswa);
+      let jawabanObj = {};
+      if (h && h.Jawaban_JSON) {
+        try { jawabanObj = JSON.parse(h.Jawaban_JSON); } catch (e) {}
+      }
+
+      return {
+        idHasil: h ? h.ID_Hasil : null,
+        idSiswa: s.ID_Siswa,
+        namaSiswa: s.Nama_Siswa,
+        jk: s.JK,
+        idKelas: s.ID_Kelas,
+        namaKelas: k.Nama_Kelas || "-",
+        status: h ? h.Status : "Belum Masuk",
+        jumlahPelanggaran: h ? (Number(h.Jumlah_Pelanggaran) || 0) : 0,
+        waktuMulai: h ? (h.Waktu_Mulai || "-") : "-",
+        waktuSelesai: h ? (h.Waktu_Selesai || "-") : "-",
+        jawaban: jawabanObj,
+        skorPg: h && h.Skor_PG !== "" ? Number(h.Skor_PG) : 0,
+        skorIsian: h && h.Skor_Isian !== "" ? Number(h.Skor_Isian) : 0,
+        nilaiAkhir: h && h.Nilai_Akhir !== "" ? Number(h.Nilai_Akhir) : 0,
+        terkirimBukuNilai: h ? String(h.Terkirim_Buku_Nilai || "") : ""
+      };
+    });
+
+    return {
+      success: true,
+      ujian: ujian,
+      soal: soalList,
+      peserta: peserta
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function resetSesiSiswaCBT(idUjian, idSiswa) {
+  try {
+    ensureCbtSheets_();
+    const sheet = getSheet_("Hasil_CBT");
+    const target = getAllRecords_("Hasil_CBT").find(h => h.ID_Ujian === idUjian && h.ID_Siswa === idSiswa);
+    if (!target) return { success: false, message: "Sesi siswa belum tercatat." };
+
+    sheet.deleteRow(target._rowIndex);
+    return { success: true, message: "Sesi ujian siswa berhasil di-reset. Siswa dapat masuk kembali menggunakan Token." };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function simpanKoreksiIsianCBT(idUjian, idSiswa, skorIsianBaru) {
+  try {
+    ensureCbtSheets_();
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!ujian) return { success: false, message: "Ujian tidak ditemukan." };
+
+    const sheet = getSheet_("Hasil_CBT");
+    const target = getAllRecords_("Hasil_CBT").find(h => h.ID_Ujian === idUjian && h.ID_Siswa === idSiswa);
+    if (!target) return { success: false, message: "Hasil siswa tidak ditemukan." };
+
+    const bPg = Number(ujian.Bobot_PG) || 0;
+    const bIsian = Number(ujian.Bobot_Isian) || 0;
+    const skorPg = Number(target.Skor_PG) || 0;
+    const skorIsian = Math.max(0, Math.min(100, Number(skorIsianBaru) || 0));
+    const nilaiAkhir = Math.round(((skorPg * bPg) / 100) + ((skorIsian * bIsian) / 100));
+
+    sheet.getRange(target._rowIndex, 11, 1, 2).setValues([[skorIsian, nilaiAkhir]]);
+    return {
+      success: true,
+      skorIsian: skorIsian,
+      nilaiAkhir: nilaiAkhir,
+      message: "Koreksi isian disimpan! Nilai Akhir siswa: " + nilaiAkhir
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function kirimNilaiCBTKeBukuNilai(idUjian, targetJenisOverride) {
+  try {
+    ensureCbtSheets_();
+    ensureNilaiSheets_();
+
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!ujian) return { success: false, message: "Ujian tidak ditemukan." };
+
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    const kIds = String(ujian.Daftar_ID_Kelas || "").split(",").map(s => s.trim()).filter(Boolean);
+
+    const allPenugasan = getAllRecords_("Penugasan");
+    const allPenilaian = getAllRecords_("Penilaian");
+    const allSiswa = getAllRecords_("Siswa");
+    const allHasil = getAllRecords_("Hasil_CBT").filter(h => h.ID_Ujian === idUjian);
+    const sheetHasil = getSheet_("Hasil_CBT");
+
+    const uhSlots = ["UH 1", "UH 2", "UH 3", "UH 4", "UH 5", "UH 6", "UH 7", "UH 8"];
+    let totalKelasTerkirim = 0;
+    let ringkasanSlot = [];
+
+    kIds.forEach(idKelas => {
+      const tugas = allPenugasan.find(
+        t => t.ID_Guru === ujian.ID_Guru && t.ID_Mapel === ujian.ID_Mapel && t.ID_Kelas === idKelas
+      );
+      if (!tugas) return;
+
+      let jenisTarget = String(targetJenisOverride || "").trim();
+      if (!jenisTarget) {
+        if (String(ujian.Jenis_Ujian).trim() === "PTS") {
+          jenisTarget = "PTS";
+        } else {
+          // Otomatis cari slot UH kosong berikutnya untuk kelas & mapel ini
+          const terpakaiSet = new Set(
+            allPenilaian
+              .filter(p => p.ID_Tugas === tugas.ID_Tugas && String(p.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase())
+              .map(p => String(p.Jenis_Penilaian).trim())
+          );
+          jenisTarget = uhSlots.find(slot => !terpakaiSet.has(slot)) || "UH 8";
+        }
+      }
+
+      const siswaKelas = allSiswa.filter(s => s.ID_Kelas === idKelas && s.Status === "Aktif");
+      const daftarNilai = siswaKelas.map(s => {
+        const h = allHasil.find(x => x.ID_Siswa === s.ID_Siswa && (x.Status === "Selesai" || x.Status === "Terkunci"));
+        if (h) {
+          return {
+            idSiswa: s.ID_Siswa,
+            nilai: Number(h.Nilai_Akhir) || 0,
+            keterangan: Number(h.Nilai_Akhir) === 0 ? "CBT (" + ujian.Judul_Ujian + ")" : ""
+          };
+        }
+        return {
+          idSiswa: s.ID_Siswa,
+          nilai: 0,
+          keterangan: "Belum ikut CBT (" + ujian.Judul_Ujian + ")"
+        };
+      });
+
+      const resSimpan = simpanNilaiUlangan({
+        idTugas: tugas.ID_Tugas,
+        jenisPenilaian: jenisTarget,
+        tanggal: today,
+        materi: "[CBT] " + ujian.Judul_Ujian,
+        daftarNilai: daftarNilai
+      });
+
+      if (resSimpan.success) {
+        totalKelasTerkirim++;
+        const kObj = getAllRecords_("Kelas").find(k => k.ID_Kelas === idKelas) || {};
+        ringkasanSlot.push((kObj.Nama_Kelas || idKelas) + " → " + jenisTarget);
+
+        allHasil.filter(h => h.ID_Kelas === idKelas).forEach(h => {
+          sheetHasil.getRange(h._rowIndex, 13).setValue(jenisTarget);
+        });
+      }
+    });
+
+    if (totalKelasTerkirim === 0) {
+      return { success: false, message: "Tidak ditemukan penugasan mengajar yang cocok untuk kelas ujian ini." };
+    }
+
+    return {
+      success: true,
+      message: "Berhasil mengirim nilai CBT ke Buku Nilai (" + ringkasanSlot.join(", ") + ")!"
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+// ============================================================================
+// 6. API PORTAL SISWA CBT (LOGIN TANPA PASSWORD, ANTI-CURANG, AUTO-KOREKSI)
+// ============================================================================
+
+function getPortalUjianSiswa(idUjianFilter) {
+  try {
+    ensureCbtSheets_();
+    const config = getPengaturan_();
+    const activeTag = getActiveSemesterTag_(config);
+    const mapelList = getAllRecords_("Mapel");
+    const kelasList = getAllRecords_("Kelas").filter(k => k.Status === "Aktif");
+    const siswaList = getAllRecords_("Siswa").filter(s => s.Status === "Aktif");
+
+    let ujianAktif = getAllRecords_("Ujian_CBT").filter(
+      u => String(u.Status).trim() === "Aktif" && String(u.Semester_Info).trim().toLowerCase() === activeTag.toLowerCase()
+    );
+
+    if (idUjianFilter) {
+      ujianAktif = ujianAktif.filter(u => u.ID_Ujian === idUjianFilter);
+    }
+
+    const daftarUjian = ujianAktif.map(u => {
+      const m = mapelList.find(x => x.ID_Mapel === u.ID_Mapel) || {};
+      const kIds = String(u.Daftar_ID_Kelas || "").split(",").map(s => s.trim()).filter(Boolean);
+      const kelasTersedia = kIds.map(kid => {
+        const k = kelasList.find(x => x.ID_Kelas === kid);
+        if (!k) return null;
+        const siswaDiKelas = siswaList
+          .filter(s => s.ID_Kelas === kid)
+          .map(s => ({ idSiswa: s.ID_Siswa, namaSiswa: s.Nama_Siswa, jk: s.JK }));
+        return {
+          idKelas: k.ID_Kelas,
+          namaKelas: k.Nama_Kelas,
+          tingkat: k.Tingkat,
+          siswa: siswaDiKelas
+        };
+      }).filter(Boolean);
+
+      return {
+        idUjian: u.ID_Ujian,
+        namaMapel: m.Nama_Mapel || "-",
+        jenisUjian: u.Jenis_Ujian,
+        judulUjian: u.Judul_Ujian,
+        durasiMenit: Number(u.Durasi_Menit) || 60,
+        batasKeluar: Number(u.Batas_Keluar) || 0,
+        kelas: kelasTersedia
+      };
+    });
+
+    return {
+      success: true,
+      config: config,
+      ujian: daftarUjian
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function mulaiUjianSiswaCBT(payload) {
+  try {
+    ensureCbtSheets_();
+    const { idUjian, idKelas, idSiswa, token } = payload;
+    if (!idUjian || !idKelas || !idSiswa || !token) {
+      return { success: false, message: "Pilih Ujian, Kelas, Nama Siswa, dan masukkan Token!" };
+    }
+
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!ujian) return { success: false, message: "Ujian tidak ditemukan." };
+    if (String(ujian.Status).trim() !== "Aktif") {
+      return { success: false, message: "Ujian ini belum dibuka atau sudah ditutup oleh Guru." };
+    }
+    if (String(ujian.Token).trim().toUpperCase() !== String(token).trim().toUpperCase()) {
+      return { success: false, message: "Token Ujian salah! Silakan cek kembali kode token dari Guru." };
+    }
+
+    const kIds = String(ujian.Daftar_ID_Kelas || "").split(",").map(s => s.trim());
+    if (!kIds.includes(idKelas)) {
+      return { success: false, message: "Kelas Anda tidak terdaftar pada ujian ini." };
+    }
+
+    const siswa = getAllRecords_("Siswa").find(s => s.ID_Siswa === idSiswa && s.Status === "Aktif");
+    if (!siswa) return { success: false, message: "Data siswa tidak ditemukan." };
+
+    const sheetHasil = getSheet_("Hasil_CBT");
+    const allHasil = getAllRecords_("Hasil_CBT");
+    const existingHasil = allHasil.find(h => h.ID_Ujian === idUjian && h.ID_Siswa === idSiswa);
+
+    if (existingHasil) {
+      if (existingHasil.Status === "Selesai") {
+        return { success: false, message: "Anda sudah menyelesaikan ujian ini sebelumnya." };
+      }
+      if (existingHasil.Status === "Terkunci") {
+        return { success: false, message: "Akses ujian Anda TERKUNCI karena melebihi batas meninggalkan layar. Hubungi Guru pengawas untuk membuka kunci." };
+      }
+    }
+
+    const soalRaw = getAllRecords_("Soal_CBT")
+      .filter(s => s.ID_Ujian === idUjian)
+      .sort((a, b) => Number(a.Nomor) - Number(b.Nomor));
+
+    if (soalRaw.length === 0) {
+      return { success: false, message: "Soal ujian belum diinput oleh Guru." };
+    }
+
+    // Kirim soal tanpa kunci jawaban ke perangkat siswa
+    const soalSafe = soalRaw.map(s => ({
+      idSoal: s.ID_Soal,
+      nomorAsli: Number(s.Nomor),
+      tipe: s.Tipe,
+      pertanyaan: s.Pertanyaan,
+      gambarUrl: s.Gambar_URL || "",
+      opsiA: s.Opsi_A || "",
+      opsiB: s.Opsi_B || "",
+      opsiC: s.Opsi_C || "",
+      opsiD: s.Opsi_D || ""
+    }));
+
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+    let idHasilAktif = existingHasil ? existingHasil.ID_Hasil : generateId_("HSL", "Hasil_CBT", "ID_Hasil");
+    let pelanggaranAwal = existingHasil ? (Number(existingHasil.Jumlah_Pelanggaran) || 0) : 0;
+    let jawabanAwal = {};
+
+    if (existingHasil && existingHasil.Jawaban_JSON) {
+      try { jawabanAwal = JSON.parse(existingHasil.Jawaban_JSON); } catch (e) {}
+    }
+
+    if (!existingHasil) {
+      sheetHasil.appendRow([
+        idHasilAktif, idUjian, idSiswa, idKelas, "Sedang Mengerjakan",
+        0, nowStr, "", "{}", 0, 0, 0, ""
+      ]);
+    }
+
+    const mapel = getAllRecords_("Mapel").find(m => m.ID_Mapel === ujian.ID_Mapel) || {};
+    const kelas = getAllRecords_("Kelas").find(k => k.ID_Kelas === idKelas) || {};
+
+    return {
+      success: true,
+      sesi: {
+        idHasil: idHasilAktif,
+        idUjian: idUjian,
+        idSiswa: idSiswa,
+        namaSiswa: siswa.Nama_Siswa,
+        namaKelas: kelas.Nama_Kelas || "-",
+        namaMapel: mapel.Nama_Mapel || "-",
+        judulUjian: ujian.Judul_Ujian,
+        jenisUjian: ujian.Jenis_Ujian,
+        durasiMenit: Number(ujian.Durasi_Menit) || 60,
+        batasKeluar: Number(ujian.Batas_Keluar) || 0,
+        opsiPg: ujian.Opsi_PG || "A-D",
+        acakSoal: String(ujian.Acak_Soal) === "YA",
+        acakOpsi: String(ujian.Acak_Opsi) === "YA",
+        pelanggaranAwal: pelanggaranAwal,
+        jawabanAwal: jawabanAwal
+      },
+      soal: soalSafe
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function catatPelanggaranCBT(idUjian, idSiswa, jawabanSementara) {
+  try {
+    ensureCbtSheets_();
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    const sheet = getSheet_("Hasil_CBT");
+    const target = getAllRecords_("Hasil_CBT").find(h => h.ID_Ujian === idUjian && h.ID_Siswa === idSiswa);
+    if (!ujian || !target) return { success: false };
+
+    const batas = Number(ujian.Batas_Keluar) || 0;
+    const pelanggaranBaru = (Number(target.Jumlah_Pelanggaran) || 0) + 1;
+    const terkunci = pelanggaranBaru > batas;
+
+    sheet.getRange(target._rowIndex, 6).setValue(pelanggaranBaru);
+    if (jawabanSementara) {
+      sheet.getRange(target._rowIndex, 9).setValue(JSON.stringify(jawabanSementara));
+    }
+    if (terkunci) {
+      sheet.getRange(target._rowIndex, 5).setValue("Terkunci");
+    }
+
+    return {
+      success: true,
+      pelanggaran: pelanggaranBaru,
+      batas: batas,
+      terkunci: terkunci
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
+
+function submitUjianSiswaCBT(payload) {
+  try {
+    ensureCbtSheets_();
+    const { idUjian, idSiswa, jawaban, statusAkhir } = payload;
+    const ujian = getAllRecords_("Ujian_CBT").find(u => u.ID_Ujian === idUjian);
+    if (!ujian) return { success: false, message: "Ujian tidak ditemukan." };
+
+    const sheet = getSheet_("Hasil_CBT");
+    const target = getAllRecords_("Hasil_CBT").find(h => h.ID_Ujian === idUjian && h.ID_Siswa === idSiswa);
+    if (!target) return { success: false, message: "Sesi ujian siswa tidak ditemukan." };
+
+    const soalList = getAllRecords_("Soal_CBT").filter(s => s.ID_Ujian === idUjian);
+    const jawabMap = jawaban || {};
+
+    let totalPoinPg = 0, raihPoinPg = 0;
+    let totalPoinIsian = 0, raihPoinIsian = 0;
+
+    soalList.forEach(s => {
+      const poin = Number(s.Poin) || 1;
+      const ans = String(jawabMap[s.ID_Soal] || "").trim();
+      const kunci = String(s.Kunci_Jawaban || "").trim();
+
+      if (s.Tipe === "PG") {
+        totalPoinPg += poin;
+        if (ans && ans.toUpperCase() === kunci.toUpperCase()) {
+          raihPoinPg += poin;
+        }
+      } else {
+        totalPoinIsian += poin;
+        if (kunci && ans && ans.toLowerCase() === kunci.toLowerCase()) {
+          raihPoinIsian += poin;
+        }
+      }
+    });
+
+    const skorPg = totalPoinPg > 0 ? Math.round((raihPoinPg / totalPoinPg) * 100) : 0;
+    const skorIsian = totalPoinIsian > 0 ? Math.round((raihPoinIsian / totalPoinIsian) * 100) : 0;
+
+    const bPg = Number(ujian.Bobot_PG) || 0;
+    const bIsian = Number(ujian.Bobot_Isian) || 0;
+    const nilaiAkhir = Math.round(((skorPg * bPg) / 100) + ((skorIsian * bIsian) / 100));
+
+    const nowStr = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss");
+    const stFinal = statusAkhir === "Terkunci" ? "Terkunci" : "Selesai";
+
+    sheet.getRange(target._rowIndex, 5).setValue(stFinal);
+    sheet.getRange(target._rowIndex, 8, 1, 5).setValues([[
+      nowStr,
+      JSON.stringify(jawabMap),
+      skorPg,
+      skorIsian,
+      nilaiAkhir
+    ]]);
+
+    return {
+      success: true,
+      hasil: {
+        status: stFinal,
+        skorPg: skorPg,
+        skorIsian: skorIsian,
+        nilaiAkhir: nilaiAkhir,
+        adaIsian: totalPoinIsian > 0
+      },
+      message: stFinal === "Terkunci"
+        ? "Ujian dikunci otomatis karena melewati batas meninggalkan layar."
+        : "Jawaban ujian berhasil dikirim!"
+    };
+  } catch (err) {
+    return { success: false, message: err.message };
+  }
+}
