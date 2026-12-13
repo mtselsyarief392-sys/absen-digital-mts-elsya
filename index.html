@@ -382,7 +382,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
-          <div class="sm:col-span-6">
+          <div class="sm:col-span-5">
             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Token Ujian <span class="text-red-500">*</span></label>
             <div class="flex gap-1.5">
               <input type="text" id="cbtToken" required maxlength="10" placeholder="TOKEN"
@@ -393,61 +393,24 @@
               </button>
             </div>
           </div>
-          <div class="sm:col-span-6">
+          <div class="sm:col-span-4">
             <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Status Ujian</label>
             <select id="cbtStatus" class="w-full px-3 py-2 border rounded-xl text-sm font-semibold bg-white">
               <option value="Aktif">Aktif (Bisa Dikerjakan)</option>
               <option value="Ditutup">Ditutup</option>
             </select>
           </div>
-        </div>
-
-        <!-- KOMPOSISI SOAL PG & ISIAN + DROPDOWN PERSENTASE -->
-        <div class="bg-emerald-50/70 p-3.5 sm:p-4 rounded-xl border border-emerald-200 space-y-3">
-          <div class="text-xs font-extrabold uppercase text-[#146c38]">Komposisi Soal & Persentase Bobot Nilai</div>
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-5">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Persentase Nilai (PG : Isian)</label>
-              <select id="cbtBobotSelect" onchange="onChangeBobotCbt()" class="w-full px-3 py-2 border border-emerald-300 rounded-xl text-xs sm:text-sm font-bold text-[#146c38] bg-white">
-                <option value="100-0">100% PG — 0% Isian</option>
-                <option value="80-20">80% PG — 20% Isian</option>
-                <option value="75-25">75% PG — 25% Isian</option>
-                <option value="70-30">70% PG — 30% Isian</option>
-                <option value="60-40">60% PG — 40% Isian</option>
-                <option value="50-50">50% PG — 50% Isian</option>
-                <option value="0-100">0% PG — 100% Isian</option>
-              </select>
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Jml PG</label>
-              <input type="number" id="cbtInputJmlPg" min="0" max="60" value="1" class="w-full px-2.5 py-2 border rounded-xl text-sm font-bold text-center bg-white">
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Jml Isian</label>
-              <input type="number" id="cbtInputJmlIsian" min="0" max="30" value="0" class="w-full px-2.5 py-2 border rounded-xl text-sm font-bold text-center bg-white">
-            </div>
-            <div class="sm:col-span-3">
-              <button type="button" onclick="terapkanJumlahSoalCbt()"
-                class="w-full bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">
-                Terapkan Jumlah
-              </button>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="tambahItemSoalCbt('PG')"
-              class="bg-white hover:bg-emerald-100 text-[#146c38] border border-emerald-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-              + Tambah 1 Soal PG
-            </button>
-            <button type="button" onclick="tambahItemSoalCbt('ISIAN')"
-              class="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-              + Tambah 1 Soal Isian
+          <div class="sm:col-span-3">
+            <button type="button" onclick="tambahItemSoalCbt()"
+              class="w-full bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold py-2.5 px-3 rounded-xl cursor-pointer">
+              + Tambah Soal
             </button>
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span id="cbtJumlahSoalLabel" class="text-xs font-bold uppercase text-slate-600">Daftar Soal (0 PG • 0 Isian)</span>
+            <span class="text-xs font-bold uppercase text-slate-600">Daftar Soal Pilihan Ganda (<span id="cbtJumlahSoalLabel">0</span> Soal)</span>
           </div>
           <div id="cbtSoalListContainer" class="space-y-3"></div>
         </div>
@@ -462,28 +425,8 @@
     </div>
   </div>
 
-  <!-- MODAL KOREKSI JAWABAN ISIAN SISWA (GURU) -->
-  <div id="modalKoreksiIsianCbt" class="fixed inset-0 bg-slate-900/60 z-40 hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-[#146c38] text-white flex items-center justify-between shrink-0">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold">Koreksi Jawaban Isian Siswa</h3>
-          <p id="modalKoreksiSub" class="text-xs text-emerald-100">Nama Siswa</p>
-        </div>
-        <button type="button" onclick="closeModal('modalKoreksiIsianCbt')" class="text-white/80 hover:text-white text-xl font-bold px-2 cursor-pointer">×</button>
-      </div>
-      <div id="modalKoreksiBody" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3"></div>
-      <div class="px-5 py-3.5 border-t border-slate-100 flex justify-end gap-2 bg-slate-50">
-        <button type="button" onclick="closeModal('modalKoreksiIsianCbt')" class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold text-slate-600 bg-white cursor-pointer">Batal</button>
-        <button type="button" onclick="simpanKoreksiIsianCbt()" class="px-5 py-2 rounded-xl bg-[#146c38] hover:bg-[#0f542b] text-white text-xs sm:text-sm font-bold cursor-pointer">
-          💾 Simpan Koreksi & Hitung Ulang Nilai
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwRCsxeLRpPgh3YWxtHWbAwcUsKDAVk_5jMPdjrTvsyltfP31kvOScJRqDfuCreMl1Q/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyVDCdPmQTcfSr_O4c4mhInafJptt48062wEyguPAYwltk_RDN-QX-2lzGtzoQRmB9r/exec";
 
     const CLIENT_API_CACHE = new Map();
     const CACHEABLE_FNS = new Set([
@@ -3779,23 +3722,11 @@
       showToast("File Excel rekap nilai siap RDM berhasil diunduh!");
     }
     // =========================================================================
-    // FITUR CBT (PG + ISIAN, BOBOT PERSENTASE, URL GAMBAR & KOREKSI GURU)
+    // FITUR CBT (UJIAN ONLINE — HALAMAN GURU & PORTAL KHUSUS LINK SISWA)
     // =========================================================================
     let CBT_SOAL_EDITOR_LIST = [];
-    let CBT_DETAIL_GURU_CACHE = null;
-    let CBT_KOREKSI_TARGET = null;
     let CBT_SISWA_STATE = null;
     let CBT_TIMER_INTERVAL = null;
-
-    function formatPreviewDriveImgUrl(url) {
-      const raw = String(url || "").trim();
-      if (!raw) return "";
-      const m1 = raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (m1) return "https://lh3.googleusercontent.com/d/" + m1[1];
-      const m2 = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (m2 && raw.includes("drive.google.com")) return "https://lh3.googleusercontent.com/d/" + m2[1];
-      return raw;
-    }
 
     function getLinkCbtUntukSiswa(idCbt) {
       const baseUrl = window.location.origin + window.location.pathname;
@@ -3833,7 +3764,7 @@
               <div>
                 <div class="text-xs font-bold text-slate-400 uppercase">${namaMapel} / ${namaKelas} / CBT</div>
                 <h2 class="text-2xl font-bold text-slate-800 leading-tight mt-0.5">CBT / Ujian Online Siswa</h2>
-                <p class="text-sm text-slate-500">Buat paket soal PG/Isian dan bagikan link ujian ke siswa kelas ${namaKelas}.</p>
+                <p class="text-sm text-slate-500">Buat paket soal CBT dan bagikan link ujian ke siswa kelas ${namaKelas}.</p>
               </div>
               <button onclick="bukaModalBuatCbt()"
                 class="bg-[#146c38] hover:bg-[#0f542b] text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-xs cursor-pointer">
@@ -3848,7 +3779,7 @@
                 <div class="text-3xl">💻</div>
                 <div class="font-bold text-slate-800">Belum Ada Ujian CBT</div>
                 <p class="text-xs text-slate-500 max-w-md mx-auto">
-                  Klik tombol <b>+ Buat Ujian CBT</b> untuk membuat soal Pilihan Ganda / Isian, mengatur persentase bobot nilai, dan membagikan link ujian ke siswa.
+                  Klik tombol <b>+ Buat Ujian CBT</b> untuk membuat soal pilihan ganda, mendapatkan token, dan membagikan link ujian ke siswa.
                 </p>
               </div>
             ` : list.map(u => `
@@ -3860,7 +3791,7 @@
                         ${u.status === 'Aktif' ? '● Aktif' : '○ Ditutup'}
                       </span>
                       <span class="bg-teal-50 text-teal-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${escapeHtml(u.jenisPenilaian)}</span>
-                      <span class="text-xs text-slate-500 font-semibold">⏱️ ${u.durasiMenit} Menit • ${u.jumlahPg} PG & ${u.jumlahIsian} Isian (${u.bobotPg}%:${u.bobotIsian}%)</span>
+                      <span class="text-xs text-slate-500 font-semibold">⏱️ ${u.durasiMenit} Menit • ${u.jumlahSoal} Soal</span>
                     </div>
                     <h3 class="text-lg font-bold text-slate-800 mt-1.5">${escapeHtml(u.judulUjian)}</h3>
                     <div class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
@@ -3870,13 +3801,13 @@
                   </div>
 
                   <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="salinLinkCbt('${u.idCbt}', '${escapeHtml(u.token)}', '${escapeHtml(u.judulUjian).replace(/'/g, "\\'")}')"
+                    <button onclick="salinLinkCbt('${u.idCbt}', '${escapeHtml(u.token)}', '${escapeHtml(u.judulUjian).replace(/'/g, "\'")}')"
                       class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
                       🔗 Salin Link & Token
                     </button>
                     <button onclick="bukaDetailHasilCbtGuru('${u.idCbt}')"
                       class="bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                      📊 Hasil, Koreksi & Edit
+                      📊 Hasil & Edit
                     </button>
                   </div>
                 </div>
@@ -3897,48 +3828,6 @@
       document.getElementById("cbtToken").value = tok;
     }
 
-    function onChangeBobotCbt() {
-      const val = document.getElementById("cbtBobotSelect").value;
-      const [bPg, bIsian] = val.split("-").map(Number);
-      const inpPg = document.getElementById("cbtInputJmlPg");
-      const inpIsian = document.getElementById("cbtInputJmlIsian");
-      if (bIsian === 0) {
-        inpIsian.value = 0;
-        if (Number(inpPg.value) === 0) inpPg.value = 1;
-      } else if (bPg === 0) {
-        inpPg.value = 0;
-        if (Number(inpIsian.value) === 0) inpIsian.value = 1;
-      } else {
-        if (Number(inpPg.value) === 0) inpPg.value = 5;
-        if (Number(inpIsian.value) === 0) inpIsian.value = 2;
-      }
-    }
-
-    function terapkanJumlahSoalCbt() {
-      syncInputSoalCbtKeState();
-      const targetPg = Math.max(0, Math.min(60, parseInt(document.getElementById("cbtInputJmlPg").value, 10) || 0));
-      const targetIsian = Math.max(0, Math.min(30, parseInt(document.getElementById("cbtInputJmlIsian").value, 10) || 0));
-      if (targetPg + targetIsian === 0) {
-        return showToast("Total soal PG + Isian minimal 1 soal.", true);
-      }
-
-      const existingPg = CBT_SOAL_EDITOR_LIST.filter(s => s.tipe === "PG");
-      const existingIsian = CBT_SOAL_EDITOR_LIST.filter(s => s.tipe === "ISIAN");
-
-      const newPg = [];
-      for (let i = 0; i < targetPg; i++) {
-        newPg.push(existingPg[i] || { tipe: "PG", gambarUrl: "", pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "A" });
-      }
-      const newIsian = [];
-      for (let i = 0; i < targetIsian; i++) {
-        newIsian.push(existingIsian[i] || { tipe: "ISIAN", gambarUrl: "", pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "" });
-      }
-
-      CBT_SOAL_EDITOR_LIST = [...newPg, ...newIsian];
-      renderEditorSoalCbt();
-      showToast(`Daftar soal disesuaikan menjadi ${targetPg} PG dan ${targetIsian} Isian.`);
-    }
-
     function bukaModalBuatCbt(editDetail = null) {
       const { namaMapel, namaKelas } = ACTIVE_TUGAS;
       document.getElementById("modalCbtEditorSub").innerText = `${namaMapel} — Kelas ${namaKelas}`;
@@ -3952,20 +3841,13 @@
         document.getElementById("cbtDurasi").value = u.durasiMenit;
         document.getElementById("cbtToken").value = u.token;
         document.getElementById("cbtStatus").value = u.status;
-
-        const bobotKey = `${u.bobotPg ?? 100}-${u.bobotIsian ?? 0}`;
-        const selBobot = document.getElementById("cbtBobotSelect");
-        selBobot.value = Array.from(selBobot.options).some(o => o.value === bobotKey) ? bobotKey : "100-0";
-
         CBT_SOAL_EDITOR_LIST = (editDetail.soal || []).map(s => ({
-          tipe: s.tipe === "ISIAN" ? "ISIAN" : "PG",
-          gambarUrl: s.gambarUrl || "",
           pertanyaan: s.pertanyaan,
-          opsiA: s.opsiA || "",
-          opsiB: s.opsiB || "",
-          opsiC: s.opsiC || "",
-          opsiD: s.opsiD || "",
-          kunci: s.kunci || (s.tipe === "ISIAN" ? "" : "A")
+          opsiA: s.opsiA,
+          opsiB: s.opsiB,
+          opsiC: s.opsiC,
+          opsiD: s.opsiD,
+          kunci: s.kunci || "A"
         }));
       } else {
         document.getElementById("modalCbtEditorTitle").innerText = "Buat Ujian CBT Baru";
@@ -3975,9 +3857,8 @@
         document.getElementById("cbtDurasi").value = 45;
         generateTokenCbtAcak();
         document.getElementById("cbtStatus").value = "Aktif";
-        document.getElementById("cbtBobotSelect").value = "100-0";
         CBT_SOAL_EDITOR_LIST = [
-          { tipe: "PG", gambarUrl: "", pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "A" }
+          { pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "A" }
         ];
       }
 
@@ -3988,30 +3869,19 @@
     function syncInputSoalCbtKeState() {
       const cards = document.querySelectorAll(".cbt-soal-card");
       if (cards.length === 0) return;
-      CBT_SOAL_EDITOR_LIST = Array.from(cards).map(card => {
-        const tipe = card.getAttribute("data-tipe") || "PG";
-        return {
-          tipe: tipe,
-          gambarUrl: card.querySelector(".soal-gambar").value.trim(),
-          pertanyaan: card.querySelector(".soal-tanya").value,
-          opsiA: tipe === "PG" ? card.querySelector(".soal-a").value : "",
-          opsiB: tipe === "PG" ? card.querySelector(".soal-b").value : "",
-          opsiC: tipe === "PG" ? card.querySelector(".soal-c").value : "",
-          opsiD: tipe === "PG" ? card.querySelector(".soal-d").value : "",
-          kunci: card.querySelector(".soal-kunci").value
-        };
-      });
+      CBT_SOAL_EDITOR_LIST = Array.from(cards).map(card => ({
+        pertanyaan: card.querySelector(".soal-tanya").value,
+        opsiA: card.querySelector(".soal-a").value,
+        opsiB: card.querySelector(".soal-b").value,
+        opsiC: card.querySelector(".soal-c").value,
+        opsiD: card.querySelector(".soal-d").value,
+        kunci: card.querySelector(".soal-kunci").value
+      }));
     }
 
-    function tambahItemSoalCbt(tipe = "PG") {
+    function tambahItemSoalCbt() {
       syncInputSoalCbtKeState();
-      const newItem = tipe === "ISIAN"
-        ? { tipe: "ISIAN", gambarUrl: "", pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "" }
-        : { tipe: "PG", gambarUrl: "", pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "A" };
-      CBT_SOAL_EDITOR_LIST.push(newItem);
-      if (tipe === "ISIAN" && document.getElementById("cbtBobotSelect").value === "100-0") {
-        document.getElementById("cbtBobotSelect").value = "70-30";
-      }
+      CBT_SOAL_EDITOR_LIST.push({ pertanyaan: "", opsiA: "", opsiB: "", opsiC: "", opsiD: "", kunci: "A" });
       renderEditorSoalCbt();
     }
 
@@ -4024,91 +3894,41 @@
       renderEditorSoalCbt();
     }
 
-    function updatePreviewGambarSoalEditor(inputEl) {
-      const card = inputEl.closest(".cbt-soal-card");
-      const previewWrap = card.querySelector(".soal-img-preview-wrap");
-      const imgEl = card.querySelector(".soal-img-preview");
-      const directUrl = formatPreviewDriveImgUrl(inputEl.value);
-      if (directUrl) {
-        imgEl.src = directUrl;
-        previewWrap.classList.remove("hidden");
-      } else {
-        imgEl.src = "";
-        previewWrap.classList.add("hidden");
-      }
-    }
-
     function renderEditorSoalCbt() {
-      const jmlPg = CBT_SOAL_EDITOR_LIST.filter(s => s.tipe === "PG").length;
-      const jmlIsian = CBT_SOAL_EDITOR_LIST.filter(s => s.tipe === "ISIAN").length;
-      document.getElementById("cbtInputJmlPg").value = jmlPg;
-      document.getElementById("cbtInputJmlIsian").value = jmlIsian;
-      document.getElementById("cbtJumlahSoalLabel").innerText = `Daftar Soal (${jmlPg} PG • ${jmlIsian} Isian)`;
-
+      document.getElementById("cbtJumlahSoalLabel").innerText = CBT_SOAL_EDITOR_LIST.length;
       const container = document.getElementById("cbtSoalListContainer");
-      container.innerHTML = CBT_SOAL_EDITOR_LIST.map((s, idx) => {
-        const isIsian = s.tipe === "ISIAN";
-        const previewSrc = formatPreviewDriveImgUrl(s.gambarUrl);
-        return `
-          <div data-tipe="${s.tipe}" class="cbt-soal-card border ${isIsian ? 'border-amber-300 bg-amber-50/30' : 'border-slate-200 bg-slate-50/50'} rounded-xl p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold ${isIsian ? 'text-amber-800' : 'text-[#146c38]'}">Soal No. ${idx + 1}</span>
-                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold uppercase ${isIsian ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-[#146c38]'}">
-                  ${isIsian ? 'Isian Singkat' : 'Pilihan Ganda'}
-                </span>
-              </div>
-              <button type="button" onclick="hapusItemSoalCbt(${idx})" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
-                Hapus Soal
-              </button>
-            </div>
-
-            <div>
-              <input type="url" value="${escapeHtml(s.gambarUrl || '')}" oninput="updatePreviewGambarSoalEditor(this)"
-                placeholder="Link Gambar Google Drive / URL (opsional)..."
-                class="soal-gambar w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-white">
-              <div class="soal-img-preview-wrap ${previewSrc ? '' : 'hidden'} mt-2">
-                <img src="${escapeHtml(previewSrc)}" alt="Preview Gambar Soal" onerror="this.parentElement.classList.add('hidden')"
-                  class="soal-img-preview max-h-40 rounded-lg border border-slate-200 object-contain bg-white p-1">
-              </div>
-            </div>
-
-            <textarea rows="2" required placeholder="Tulis pertanyaan soal nomor ${idx + 1}..."
-              class="soal-tanya w-full px-3 py-2 border rounded-xl text-sm bg-white">${escapeHtml(s.pertanyaan)}</textarea>
-
-            ${isIsian ? `
-              <div>
-                <label class="block text-xs font-bold text-amber-800 mb-1">Kunci Jawaban Isian <span class="text-red-500">*</span></label>
-                <input type="text" required value="${escapeHtml(s.kunci)}" placeholder="Tulis kunci jawaban singkat..."
-                  class="soal-kunci w-full px-3 py-2 border border-amber-300 rounded-xl text-xs sm:text-sm font-semibold bg-white">
-              </div>
-            ` : `
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input type="text" required value="${escapeHtml(s.opsiA)}" placeholder="Pilihan A" class="soal-a px-3 py-1.5 border rounded-lg text-xs bg-white">
-                <input type="text" required value="${escapeHtml(s.opsiB)}" placeholder="Pilihan B" class="soal-b px-3 py-1.5 border rounded-lg text-xs bg-white">
-                <input type="text" required value="${escapeHtml(s.opsiC)}" placeholder="Pilihan C" class="soal-c px-3 py-1.5 border rounded-lg text-xs bg-white">
-                <input type="text" required value="${escapeHtml(s.opsiD)}" placeholder="Pilihan D" class="soal-d px-3 py-1.5 border rounded-lg text-xs bg-white">
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <label class="text-xs font-bold text-slate-600">Kunci Jawaban:</label>
-                <select class="soal-kunci px-3 py-1 border rounded-lg text-xs font-extrabold text-[#146c38] bg-white">
-                  <option value="A" ${s.kunci === 'A' ? 'selected' : ''}>A</option>
-                  <option value="B" ${s.kunci === 'B' ? 'selected' : ''}>B</option>
-                  <option value="C" ${s.kunci === 'C' ? 'selected' : ''}>C</option>
-                  <option value="D" ${s.kunci === 'D' ? 'selected' : ''}>D</option>
-                </select>
-              </div>
-            `}
+      container.innerHTML = CBT_SOAL_EDITOR_LIST.map((s, idx) => `
+        <div class="cbt-soal-card border border-slate-200 rounded-xl p-3.5 bg-slate-50/50 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#146c38]">Soal No. ${idx + 1}</span>
+            <button type="button" onclick="hapusItemSoalCbt(${idx})" class="text-xs font-bold text-red-600 hover:underline cursor-pointer">
+              Hapus Soal
+            </button>
           </div>
-        `;
-      }).join("");
+          <textarea rows="2" required placeholder="Tulis pertanyaan soal nomor ${idx + 1}..."
+            class="soal-tanya w-full px-3 py-2 border rounded-xl text-sm bg-white">${escapeHtml(s.pertanyaan)}</textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" required value="${escapeHtml(s.opsiA)}" placeholder="Pilihan A" class="soal-a px-3 py-1.5 border rounded-lg text-xs bg-white">
+            <input type="text" required value="${escapeHtml(s.opsiB)}" placeholder="Pilihan B" class="soal-b px-3 py-1.5 border rounded-lg text-xs bg-white">
+            <input type="text" required value="${escapeHtml(s.opsiC)}" placeholder="Pilihan C" class="soal-c px-3 py-1.5 border rounded-lg text-xs bg-white">
+            <input type="text" required value="${escapeHtml(s.opsiD)}" placeholder="Pilihan D" class="soal-d px-3 py-1.5 border rounded-lg text-xs bg-white">
+          </div>
+          <div class="flex items-center gap-2 pt-1">
+            <label class="text-xs font-bold text-slate-600">Kunci Jawaban:</label>
+            <select class="soal-kunci px-3 py-1 border rounded-lg text-xs font-extrabold text-[#146c38] bg-white">
+              <option value="A" ${s.kunci === 'A' ? 'selected' : ''}>A</option>
+              <option value="B" ${s.kunci === 'B' ? 'selected' : ''}>B</option>
+              <option value="C" ${s.kunci === 'C' ? 'selected' : ''}>C</option>
+              <option value="D" ${s.kunci === 'D' ? 'selected' : ''}>D</option>
+            </select>
+          </div>
+        </div>
+      `).join("");
     }
 
     function submitFormCbt(e) {
       e.preventDefault();
       syncInputSoalCbtKeState();
-      const [bobotPg, bobotIsian] = document.getElementById("cbtBobotSelect").value.split("-").map(Number);
-
       const payload = {
         idCbt: document.getElementById("cbtEditId").value || null,
         idTugas: ACTIVE_TUGAS.idTugas,
@@ -4117,8 +3937,6 @@
         token: document.getElementById("cbtToken").value.trim().toUpperCase(),
         durasiMenit: Number(document.getElementById("cbtDurasi").value) || 45,
         status: document.getElementById("cbtStatus").value,
-        bobotPg: bobotPg,
-        bobotIsian: bobotIsian,
         daftarSoal: CBT_SOAL_EDITOR_LIST
       };
 
@@ -4138,11 +3956,9 @@
       google.script.run.withSuccessHandler(res => {
         hideLoading();
         if (!res.success) return showToast(res.message, true);
-        CBT_DETAIL_GURU_CACHE = res;
         const u = res.ujian;
         const hasil = urutkanSiswaAbjad(res.hasilSiswa || [], "namaSiswa");
         const linkSiswa = getLinkCbtUntukSiswa(u.idCbt);
-        const adaSoalIsian = (res.soal || []).some(s => s.tipe === "ISIAN");
 
         document.getElementById("mainContent").innerHTML = `
           <div class="mb-5 px-1">
@@ -4153,7 +3969,7 @@
                 <h2 class="text-2xl font-bold text-slate-800 mt-0.5">${escapeHtml(u.judulUjian)}</h2>
                 <p class="text-xs text-slate-500 mt-1">
                   Token: <b class="font-mono text-sm bg-amber-100 text-amber-900 px-2 py-0.5 rounded select-all">${escapeHtml(u.token)}</b> •
-                  Durasi: <b>${u.durasiMenit} Menit</b> • Bobot: <b>${u.bobotPg}% PG / ${u.bobotIsian}% Isian</b>
+                  Durasi: <b>${u.durasiMenit} Menit</b> • Jumlah Soal: <b>${res.soal.length}</b>
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
@@ -4164,7 +3980,7 @@
                   class="bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
                   ${u.status === 'Aktif' ? '🔒 Tutup Ujian' : '🔓 Buka Ujian'}
                 </button>
-                <button onclick="hapusCbtGuruConfirm('${u.idCbt}', '${escapeHtml(u.judulUjian).replace(/'/g, "\\'")}')"
+                <button onclick="hapusCbtGuruConfirm('${u.idCbt}', '${escapeHtml(u.judulUjian).replace(/'/g, "\'")}')"
                   class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
                   🗑️ Hapus
                 </button>
@@ -4178,7 +3994,7 @@
               <div class="text-xs font-mono text-slate-700 truncate mt-1 bg-white px-3 py-2 rounded-lg border border-emerald-200 select-all">${linkSiswa}</div>
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button onclick="salinLinkCbt('${u.idCbt}', '${escapeHtml(u.token)}', '${escapeHtml(u.judulUjian).replace(/'/g, "\\'")}')"
+              <button onclick="salinLinkCbt('${u.idCbt}', '${escapeHtml(u.token)}', '${escapeHtml(u.judulUjian).replace(/'/g, "\'")}')"
                 class="bg-[#146c38] hover:bg-[#0f542b] text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
                 📋 Salin Link & Token
               </button>
@@ -4196,8 +4012,8 @@
                   <th class="px-4 py-3 w-12 text-center">No</th>
                   <th class="px-4 py-3">Nama Siswa</th>
                   <th class="px-4 py-3 text-center">Status</th>
-                  <th class="px-4 py-3 text-center">Nilai Akhir</th>
-                  ${adaSoalIsian ? `<th class="px-4 py-3 text-center">Koreksi Isian</th>` : ``}
+                  <th class="px-4 py-3 text-center">Benar / Salah</th>
+                  <th class="px-4 py-3 text-center">Nilai CBT</th>
                   <th class="px-4 py-3">Waktu Selesai</th>
                 </tr>
               </thead>
@@ -4211,19 +4027,12 @@
                         ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Selesai</span>`
                         : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500">Belum</span>`}
                     </td>
+                    <td class="px-4 py-3 text-center text-xs font-semibold">
+                      ${h.sudahMengerjakan ? `<span class="text-emerald-700">${h.benar} B</span> / <span class="text-red-600">${h.salah} S</span>` : '-'}
+                    </td>
                     <td class="px-4 py-3 text-center font-extrabold text-base ${h.sudahMengerjakan ? 'text-[#146c38]' : 'text-slate-300'}">
                       ${h.sudahMengerjakan ? h.skor : '-'}
                     </td>
-                    ${adaSoalIsian ? `
-                      <td class="px-4 py-3 text-center">
-                        ${h.sudahMengerjakan ? `
-                          <button onclick="bukaModalKoreksiIsian('${h.idSiswa}')"
-                            class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer">
-                            ✍️ Koreksi Isian
-                          </button>
-                        ` : '<span class="text-xs text-slate-300">-</span>'}
-                      </td>
-                    ` : ``}
                     <td class="px-4 py-3 text-xs text-slate-500">${escapeHtml(h.waktuSelesai)}</td>
                   </tr>
                 `).join("")}
@@ -4235,85 +4044,6 @@
         document.getElementById("btnEditSoalCbt").onclick = () => bukaModalBuatCbt(res);
         scrollKeAtas();
       }).getDetailCbtGuru(idCbt);
-    }
-
-    function bukaModalKoreksiIsian(idSiswa) {
-      if (!CBT_DETAIL_GURU_CACHE) return;
-      const siswa = (CBT_DETAIL_GURU_CACHE.hasilSiswa || []).find(h => h.idSiswa === idSiswa);
-      if (!siswa) return;
-
-      const soalIsian = (CBT_DETAIL_GURU_CACHE.soal || []).filter(s => s.tipe === "ISIAN");
-      const statusMap = {};
-      soalIsian.forEach(s => {
-        const det = (siswa.detailJawaban || {})[s.idSoal] || {};
-        statusMap[s.idSoal] = det.status === "BENAR" ? "BENAR" : "SALAH";
-      });
-
-      CBT_KOREKSI_TARGET = {
-        idCbt: CBT_DETAIL_GURU_CACHE.ujian.idCbt,
-        idSiswa: idSiswa,
-        namaSiswa: siswa.namaSiswa,
-        statusMap: statusMap
-      };
-
-      document.getElementById("modalKoreksiSub").innerText = `${siswa.namaSiswa} — ${CBT_DETAIL_GURU_CACHE.ujian.judulUjian}`;
-      renderIsiModalKoreksiIsian(soalIsian, siswa.detailJawaban || {});
-      openModal("modalKoreksiIsianCbt");
-    }
-
-    function renderIsiModalKoreksiIsian(soalIsian, detailJawaban) {
-      const body = document.getElementById("modalKoreksiBody");
-      body.innerHTML = soalIsian.map(s => {
-        const det = detailJawaban[s.idSoal] || {};
-        const st = CBT_KOREKSI_TARGET.statusMap[s.idSoal] || "SALAH";
-        const isBenar = st === "BENAR";
-        return `
-          <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 space-y-2">
-            <div class="text-xs font-extrabold text-slate-700">Soal No. ${s.noUrut}: ${escapeHtml(s.pertanyaan)}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div class="bg-white p-2.5 rounded-lg border border-slate-200">
-                <span class="text-[10px] font-bold uppercase text-slate-400 block">Jawaban Siswa:</span>
-                <span class="font-bold text-slate-800">${escapeHtml(det.ans || "(Tidak dijawab)")}</span>
-              </div>
-              <div class="bg-emerald-50/70 p-2.5 rounded-lg border border-emerald-200">
-                <span class="text-[10px] font-bold uppercase text-[#146c38] block">Kunci Jawaban Guru:</span>
-                <span class="font-bold text-[#146c38]">${escapeHtml(s.kunci || "-")}</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button type="button" onclick="setStatusKoreksiIsian('${s.idSoal}', 'BENAR')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${isBenar ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white border border-slate-300 text-slate-600 hover:bg-emerald-50'}">
-                ✓ Benar
-              </button>
-              <button type="button" onclick="setStatusKoreksiIsian('${s.idSoal}', 'SALAH')"
-                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer transition ${!isBenar ? 'bg-red-600 text-white shadow-xs' : 'bg-white border border-slate-300 text-slate-600 hover:bg-red-50'}">
-                ✗ Salah
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function setStatusKoreksiIsian(idSoal, statusBaru) {
-      if (!CBT_KOREKSI_TARGET || !CBT_DETAIL_GURU_CACHE) return;
-      CBT_KOREKSI_TARGET.statusMap[idSoal] = statusBaru;
-      const siswa = (CBT_DETAIL_GURU_CACHE.hasilSiswa || []).find(h => h.idSiswa === CBT_KOREKSI_TARGET.idSiswa);
-      const soalIsian = (CBT_DETAIL_GURU_CACHE.soal || []).filter(s => s.tipe === "ISIAN");
-      renderIsiModalKoreksiIsian(soalIsian, (siswa && siswa.detailJawaban) || {});
-    }
-
-    function simpanKoreksiIsianCbt() {
-      if (!CBT_KOREKSI_TARGET) return;
-      const { idCbt, idSiswa, statusMap } = CBT_KOREKSI_TARGET;
-      closeModal("modalKoreksiIsianCbt");
-      showLoading("Menyimpan koreksi & menghitung ulang nilai...");
-
-      google.script.run.withSuccessHandler(res => {
-        hideLoading();
-        showToast(res.message, !res.success);
-        if (res.success) bukaDetailHasilCbtGuru(idCbt);
-      }).koreksiIsianCbtSiswa(idCbt, idSiswa, statusMap);
     }
 
     function ubahStatusCbtGuru(idCbt, statusBaru) {
@@ -4498,8 +4228,7 @@
       const { ujian, peserta, soal, jawaban, currentIdx } = CBT_SISWA_STATE;
       const item = soal[currentIdx];
       const dijawabSaatIni = jawaban[item.idSoal] || "";
-      const jumlahTerjawab = Object.keys(jawaban).filter(k => String(jawaban[k] || "").trim() !== "").length;
-      const isIsian = item.tipe === "ISIAN";
+      const jumlahTerjawab = Object.keys(jawaban).length;
 
       const opsiList = [
         { kode: "A", teks: item.opsiA },
@@ -4522,45 +4251,28 @@
 
           <div class="p-5 sm:p-6 space-y-5">
             <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>Soal No. ${currentIdx + 1} dari ${soal.length} (${isIsian ? 'Isian Singkat' : 'Pilihan Ganda'})</span>
+              <span>Soal No. ${currentIdx + 1} dari ${soal.length}</span>
               <span class="text-[#146c38]">Terjawab: ${jumlahTerjawab} / ${soal.length}</span>
             </div>
 
-            ${item.gambarUrl ? `
-              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex justify-center">
-                <img src="${escapeHtml(item.gambarUrl)}" alt="Gambar Soal ${currentIdx + 1}"
-                  class="max-h-60 rounded-lg object-contain">
-              </div>
-            ` : ''}
-
-            <div class="text-base font-semibold text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80 whitespace-pre-line">
+            <div class="text-base font-semibold text-slate-800 leading-relaxed bg-slate-50 p-4 rounded-xl border border-slate-200/80">
               ${escapeHtml(item.pertanyaan)}
             </div>
 
-            ${isIsian ? `
-              <div>
-                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Tulis Jawaban Anda:</label>
-                <input type="text" id="inputIsianSiswaBox" value="${escapeHtml(dijawabSaatIni)}"
-                  oninput="simpanJawabanIsianSiswa('${item.idSoal}', this.value)"
-                  placeholder="Ketik jawaban singkat Anda di sini..."
-                  class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-[#146c38] focus:outline-none text-sm font-semibold">
-              </div>
-            ` : `
-              <div class="space-y-2.5">
-                ${opsiList.map(op => {
-                  const selected = dijawabSaatIni === op.kode;
-                  return `
-                    <button type="button" onclick="pilihJawabanCbtSiswa('${item.idSoal}', '${op.kode}')"
-                      class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 cursor-pointer ${selected ? 'border-[#146c38] bg-emerald-50/80' : 'border-slate-200 hover:border-emerald-400 bg-white'}">
-                      <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'bg-[#146c38] text-white' : 'bg-slate-100 text-slate-700'}">
-                        ${op.kode}
-                      </span>
-                      <span class="text-sm font-medium text-slate-800 pt-0.5">${escapeHtml(op.teks)}</span>
-                    </button>
-                  `;
-                }).join("")}
-              </div>
-            `}
+            <div class="space-y-2.5">
+              ${opsiList.map(op => {
+                const selected = dijawabSaatIni === op.kode;
+                return `
+                  <button type="button" onclick="pilihJawabanCbtSiswa('${item.idSoal}', '${op.kode}')"
+                    class="w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 cursor-pointer ${selected ? 'border-[#146c38] bg-emerald-50/80' : 'border-slate-200 hover:border-emerald-400 bg-white'}">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 ${selected ? 'bg-[#146c38] text-white' : 'bg-slate-100 text-slate-700'}">
+                      ${op.kode}
+                    </span>
+                    <span class="text-sm font-medium text-slate-800 pt-0.5">${escapeHtml(op.teks)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
 
             <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
               <button type="button" ${currentIdx === 0 ? 'disabled' : ''} onclick="pindahSoalCbtSiswa(${currentIdx - 1})"
@@ -4585,7 +4297,7 @@
               <div class="text-[11px] font-bold uppercase text-slate-400 mb-2">Navigasi Nomor Soal:</div>
               <div class="flex flex-wrap gap-1.5">
                 ${soal.map((s, idx) => {
-                  const isAnswered = String(jawaban[s.idSoal] || "").trim() !== "";
+                  const isAnswered = !!jawaban[s.idSoal];
                   const isCurrent = idx === currentIdx;
                   return `
                     <button type="button" onclick="pindahSoalCbtSiswa(${idx})"
@@ -4606,10 +4318,6 @@
       renderSoalCbtSiswa();
     }
 
-    function simpanJawabanIsianSiswa(idSoal, val) {
-      CBT_SISWA_STATE.jawaban[idSoal] = val;
-    }
-
     function pindahSoalCbtSiswa(idx) {
       if (idx < 0 || idx >= CBT_SISWA_STATE.soal.length) return;
       CBT_SISWA_STATE.currentIdx = idx;
@@ -4618,8 +4326,7 @@
 
     function kirimJawabanCbtSiswaFinal(isAutoTimeout) {
       if (!isAutoTimeout) {
-        const terjawab = Object.keys(CBT_SISWA_STATE.jawaban).filter(k => String(CBT_SISWA_STATE.jawaban[k] || "").trim() !== "").length;
-        const belum = CBT_SISWA_STATE.soal.length - terjawab;
+        const belum = CBT_SISWA_STATE.soal.length - Object.keys(CBT_SISWA_STATE.jawaban).length;
         const msg = belum > 0
           ? `Masih ada ${belum} soal yang belum dijawab. Yakin ingin mengakhiri dan mengirim jawaban sekarang?`
           : "Yakin ingin mengakhiri ujian dan mengirim seluruh jawaban sekarang?";
@@ -4660,6 +4367,9 @@
             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5">
               <div class="text-xs font-bold uppercase text-[#146c38]">Nilai Akhir CBT</div>
               <div class="text-5xl font-extrabold text-[#146c38] my-1">${hasil.skor}</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">
+                Benar: <b class="text-emerald-700">${hasil.benar}</b> • Salah: <b class="text-red-600">${hasil.salah}</b>
+              </div>
             </div>
 
             <p class="text-xs text-slate-500">
@@ -4669,9 +4379,10 @@
         </div>
       `;
     }
+
   </script>
 
-  <!-- Custom Splash Screen (1 Detik) -->
+  <!-- Custom Splash Screen (3 Detik) -->
   <div id="custom-splash" style="position:fixed; inset:0; background:#ffffff; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; transition:opacity 0.4s ease;">
     <img src="./icon-512.png" alt="ABDI LEN-MTs" style="width:240px; max-width:75%; height:auto; margin-bottom:20px;">
     <div style="font-family:sans-serif; font-weight:800; color:#146c38; font-size:22px; letter-spacing:0.5px; line-height:1.3;">
@@ -4688,7 +4399,7 @@
           splash.style.opacity = '0';
           setTimeout(function() { splash.style.display = 'none'; }, 400);
         }
-      }, 1000);
+      }, 900);
     });
   </script>
 </body>
